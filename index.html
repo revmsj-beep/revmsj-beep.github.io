@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
-<title>Space Quest III Remake - BUILD 5.5</title>
+<title>Space Quest III Remake - BUILD 5.6</title>
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courier New",Courier,monospace;overflow:hidden;touch-action:manipulation}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;--fs:20px}
@@ -12,7 +12,20 @@ html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courie
 .btn{font-family:inherit;font-weight:bold;color:#fff;background:linear-gradient(#56607a,#2e3446);border:3px solid #000;border-radius:6px;box-shadow:inset 2px 2px 0 #8894b0,inset -2px -2px 0 #1a1e2a;min-height:48px;min-width:48px;font-size:17px;padding:4px 10px;cursor:pointer;touch-action:manipulation}
 .btn:active,.btn.on{background:linear-gradient(#ffcf4a,#c48a10);color:#000}
 .btn:disabled{opacity:.4}
-#menuBtn{min-width:90px}
+#menuBtn{min-width:82px}
+#mapBtn{min-width:68px;background:linear-gradient(#3f6c82,#223d4d)}
+.map-panel{width:min(760px,94vw);padding:12px 14px}
+.map-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.map-head h2{margin:0;font-size:20px}
+.map-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.map-tab{min-height:36px;min-width:58px;font-size:14px;padding:3px 9px}
+.map-tab.cur{background:linear-gradient(#ffcf4a,#c48a10);color:#000}
+.map-wrap{background:#0b0d17;border:2px solid #353b56;border-radius:6px;padding:6px;overflow:hidden}
+.map-svg{display:block;width:100%;height:auto;max-height:54vh}
+.map-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#b8c2df;margin-top:8px;align-items:center}
+.map-dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #000}
+.map-info{margin-top:8px;padding:7px 10px;background:#111320;border:1px solid #2e3450;border-radius:5px;font-size:14px;color:#e6e2c8;min-height:34px}
+@media (max-width:560px){#hud{gap:6px;padding:0 6px;font-size:13px}#mapBtn{min-width:54px;padding:4px 6px;font-size:14px}#menuBtn{min-width:64px;padding:4px 6px;font-size:14px}}
 #main{flex:1;display:flex;min-height:0}
 #left{flex:1;display:flex;flex-direction:column;min-width:0}
 #stage{position:relative;flex:none;background:#000;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -66,7 +79,7 @@ html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courie
 </style></head>
 <body>
 <div id="app">
- <div id="hud"><span id="hudStamp">BUILD 5.5</span><span id="hudRoom"></span><span id="hudCash">0 bz</span><span id="hudScore">0</span><button id="menuBtn" class="btn">MENU</button></div>
+ <div id="hud"><span id="hudStamp">BUILD 5.6</span><span id="hudRoom"></span><span id="hudCash">0 bz</span><span id="hudScore">0</span><button id="mapBtn" class="btn">MAP</button><button id="menuBtn" class="btn">MENU</button></div>
  <div id="main">
   <div id="left">
    <div id="stage"><canvas id="cv" width="640" height="400"></canvas><div id="banner"></div><div id="mgpanel"></div></div>
@@ -83,7 +96,7 @@ html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courie
 <script>'use strict';
 // ===== TUNING: every timer, fight tick and verified number lives here (spec 18.7) =====
 const TUNING = {
-  BUILD: 'BUILD 5.5', SAVE_KEY: 'sq3_v6', SAVE_VERSION: 6,
+  BUILD: 'BUILD 5.6', SAVE_KEY: 'sq3_v6', SAVE_VERSION: 6,
   WALK_SPEED: 130,            // logical px per second
   JOY_DEADZONE: 0.20,         // spec 5.1
   TTS_RATE: 0.95, TTS_PITCH: 0.8, TTS_MAX_CHARS: 220, TTS_MAX_STACK: 2,
@@ -126,7 +139,7 @@ const TEST = /[?#&]test/.test(location.search + location.hash);
 
 const S = {}; // the whole game state
 function freshState() {
-  return { room: 'podbay', x: 320, y: 330, facing: 1, inv: ['gem'], worn: {}, cash: 0, score: 0,
+  return { room: 'podbay', x: 165, y: 316, facing: 1, inv: ['gem'], worn: {}, cash: 0, score: 0, visited: { podbay: 1 },
     flags: {}, scored: {}, timers: {}, deaths: 0, acPlays: 0, planet: 'freighter', unlocked: { freighter: 1 }, shield: null };
 }
 Object.assign(S, freshState());
@@ -523,7 +536,7 @@ const Art = {
   }
 };
 
-// ===== BUILD 5.5 art layer: embedded painted plates + sprites (Finish Spec v5.1) =====
+// ===== BUILD 5.6 art layer: embedded painted plates + sprites (Finish Spec v5.1) =====
 const PLATES = {
   // Act 0: Cockpit
   cockpit:       { src: 'gen-cockpit', c: [0, 0, 1], kind: 'direct' },
@@ -751,7 +764,7 @@ function actFx(g, R, t) {
   }
 }
 
-// ===== BUILD 5.5 character & vignette painters (Sections 3.3, 3.5, 10, 11, 12) =====
+// ===== BUILD 5.6 character & vignette painters (Sections 3.3, 3.5, 10, 11, 12) =====
 const _janProc = Art.janitor.bind(Art), _npcProc = Art.npc.bind(Art);
 
 function playPose(kind, dur = 0.45, onDone = null) {
@@ -994,10 +1007,99 @@ function hot(id) { return cur().hot.find(h => h.id === id && (!h.show || h.show(
 function near(id, d = 110) { let h = hot(id); if (!h) return false; let cx = h.x + h.w / 2, cy = Math.min(h.y + h.h, cur().walk.y1); return Math.abs(S.x - cx) < d + h.w / 2 && Math.abs(S.y - cy) < d; }
 function needNear(id, d) { if (near(id, d)) return true; say(pick(['Get closer first. Your arms are average length.', 'Walk over there first. Telekinesis is not on your resume.', 'You need to be next to it. Go on, it will not bite. Probably.'])); return false; }
 
+// ---- BUILD 5.6: walkable floor polygons, solid obstacles & smooth sliding ----
+function ptInPoly(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    let xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    // Inclusive edge tolerance (0.75px) so points right on floor edges are valid
+    let dx = xj - xi, dy = yj - yi, len2 = dx * dx + dy * dy;
+    if (len2 > 0) {
+      let t = Math.max(0, Math.min(1, ((px - xi) * dx + (py - yi) * dy) / len2));
+      let ex = xi + t * dx - px, ey = yi + t * dy - py;
+      if (ex * ex + ey * ey <= 0.6) return true;
+    }
+    let intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+function inWalkPoly(R, x, y) {
+  if (!R.walkPoly) return true;
+  if (Array.isArray(R.walkPoly[0]) && Array.isArray(R.walkPoly[0][0])) {
+    return R.walkPoly.some(p => ptInPoly(x, y, p));
+  }
+  return ptInPoly(x, y, R.walkPoly);
+}
+function inObstacle(R, x, y) {
+  if (!R.obstacles) return false;
+  for (let o of R.obstacles) {
+    if (o.if && !o.if()) continue;
+    if (o.poly) { if (ptInPoly(x, y, o.poly)) return true; }
+    else if (x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1) return true;
+  }
+  return false;
+}
+function isWalkable(R, x, y) {
+  if (!R) return false;
+  let w = R.walk;
+  if (x < w.x0 || x > w.x1 || y < w.y0 || y > w.y1) return false;
+  if (!inWalkPoly(R, x, y)) return false;
+  if (inObstacle(R, x, y)) return false;
+  if (R.block && R.block(x, y)) return false;
+  return true;
+}
+function snapToWalkable(R, x, y) {
+  if (isWalkable(R, x, y)) return [x, y];
+  let w = R.walk;
+  let cx = clamp(x, w.x0, w.x1), cy = clamp(y, w.y0, w.y1);
+  if (isWalkable(R, cx, cy)) return [cx, cy];
+  for (let rad = 2; rad <= 80; rad += 2) {
+    for (let a = 0; a < 16; a++) {
+      let ang = a * Math.PI / 8;
+      let tx = clamp(cx + Math.cos(ang) * rad, w.x0, w.x1);
+      let ty = clamp(cy + Math.sin(ang) * rad, w.y0, w.y1);
+      if (isWalkable(R, tx, ty)) return [Math.round(tx), Math.round(ty)];
+    }
+  }
+  return [cx, cy];
+}
+function tryMove(R, sx, sy, tx, ty) {
+  let w = R.walk;
+  tx = clamp(tx, w.x0, w.x1); ty = clamp(ty, w.y0, w.y1);
+  if (isWalkable(R, tx, ty)) return [tx, ty];
+  // Axis-separated sliding
+  let dx = tx - sx, dy = ty - sy;
+  if (Math.abs(dx) > 0.01 && isWalkable(R, tx, sy)) return [tx, sy];
+  if (Math.abs(dy) > 0.01 && isWalkable(R, sx, ty)) return [sx, ty];
+  // Diagonal edge-glide for slanted catwalks/paths
+  if (Math.abs(dx) > 0.01) {
+    let step = Math.abs(dx) * 0.45;
+    if (isWalkable(R, tx, sy - step)) return [tx, sy - step];
+    if (isWalkable(R, tx, sy + step)) return [tx, sy + step];
+  }
+  if (Math.abs(dy) > 0.01) {
+    let step = Math.abs(dy) * 0.45;
+    if (isWalkable(R, sx - step, ty)) return [sx - step, ty];
+    if (isWalkable(R, sx + step, ty)) return [sx + step, ty];
+  }
+  // Substep right up to the exact boundary
+  for (let frac of [0.6, 0.3, 0.15]) {
+    let mx = sx + dx * frac, my = sy + dy * frac;
+    if (isWalkable(R, mx, my)) return [mx, my];
+  }
+  return [sx, sy];
+}
+window.__sq3Walkable = isWalkable;
+
 function go(to, x, y, opts = {}) {
   let R = Rooms[to]; if (!R) throw new Error('no room ' + to);
   let prevAct = cur() && cur().actN;
-  S.room = to; S.x = x != null ? x : R.spawn.x; S.y = y != null ? y : R.spawn.y;
+  S.room = to;
+  let rx = x != null ? x : R.spawn.x, ry = y != null ? y : R.spawn.y;
+  let sn = snapToWalkable(R, rx, ry);
+  S.x = sn[0]; S.y = sn[1];
+  S.visited = S.visited || {}; S.visited[to] = 1;
   Game.roomT = 0; Game.zoneHit = {}; Game.arn = null; Game.still = 0; Game.beat = null;
   if (R.planet) S.planet = R.planet;
   if (R.enter) R.enter();
@@ -1093,9 +1195,8 @@ function update(dt) {
   Game.moving = false; let px = S.x, py = S.y;
   if (m > TUNING.JOY_DEADZONE && !R.frozen) {
     let k = (m - TUNING.JOY_DEADZONE) / (1 - TUNING.JOY_DEADZONE) / m;
-    let nx = S.x + jx * k * TUNING.WALK_SPEED * dt, ny = S.y + jy * k * TUNING.WALK_SPEED * dt * 0.7;
-    let w = R.walk; nx = clamp(nx, w.x0, w.x1); ny = clamp(ny, w.y0, w.y1);
-    if (R.block) { let bl = R.block(nx, ny); if (bl) { nx = S.x; ny = S.y; } }
+    let tx = S.x + jx * k * TUNING.WALK_SPEED * dt, ty = S.y + jy * k * TUNING.WALK_SPEED * dt * 0.7;
+    let [nx, ny] = tryMove(R, S.x, S.y, tx, ty);
     if (nx !== S.x || ny !== S.y) { Game.moving = true; if (Math.abs(jy) > Math.abs(jx) * 1.15) { S.dir = jy > 0 ? 'front' : 'back'; } else if (Math.abs(jx) > .15) { S.facing = jx > 0 ? 1 : -1; S.dir = S.facing > 0 ? 'right' : 'left'; } S.x = nx; S.y = ny; Game.frame += dt * 8; Game.still = 0; if (F.seated) { F.seated = 0; } }
   }
   if (!Game.moving) Game.still += dt;
@@ -1157,7 +1258,7 @@ function render(g) {
   g.save(); if (Game.shake > 0) g.translate(rnd(-3, 3), rnd(-2, 2));
   g.drawImage(Art.plate(S.room), 0, 0);
   if (R.draw) R.draw(g, Game.t);
-  // BUILD 5.5: dashed proximity outline around nearby hotspots removed (it drew a dashed box around Roger)
+  // BUILD 5.6: dashed proximity outline around nearby hotspots removed (it drew a dashed box around Roger)
   let sc = R.scale ? R.scale(S.y) : roomScale(S.room, S.y);
   let actors = Game.mode === 'death' ? [] : [{ y: S.y, d: () => { Art.shadow(g, S.x, S.y, 14 * sc); if (!R.hideJan) Art.janitor(g, S.x, S.y, S.facing, Game.moving ? Game.frame : 0, sc, { still: !Game.moving, hat: S.worn.hat, invis: S.worn.beltOn, suit: S.worn.coveralls ? '#c8a860' : null, suitD: S.worn.coveralls ? '#9a7f40' : null }); } }];
   if (Game.arn) actors.push({ y: Game.arn.y, d: () => Art.npc(g, 'arnoid', Game.arn.x, Game.arn.y, Game.t, Game.arn.f) });
@@ -1173,7 +1274,7 @@ function render(g) {
 function beat(sec, fn) { Game.beat = { t: sec, fn }; }
 
 
-// ===== BUILD 5.5 background music (Finish Spec v5.1 section 14) =====
+// ===== BUILD 5.6 background music (Finish Spec v5.1 section 14) =====
 // All music is generated live with the Web Audio API (oscillators + filtered noise), like the sound effects.
 // Every tune below is original, written for this remake. No audio files, no network.
 const MUS_KEY = 'sq3_v5_mute_music';
@@ -1632,7 +1733,7 @@ const UI = {
   },
   // ---- generic overlay ----
   open(html, opts = {}) { let o = $('#overlay'); o.innerHTML = html; o.classList.add('show'); Game.overlayPause = !opts.noPause; return o; },
-  closeOverlay() { let o = $('#overlay'); o.classList.remove('show'); o.innerHTML = ''; Game.overlayPause = false; },
+  closeOverlay() { let o = $('#overlay'); o.classList.remove('show'); o.innerHTML = ''; delete o.dataset.backdropClose; Game.overlayPause = false; },
   list(title, items, cb) {
     let o = this.open('<div class="panel"><h2>' + title + '</h2><div class="list"></div><div class="row"><button class="btn" data-x>Cancel</button></div></div>');
     let L = o.querySelector('.list');
@@ -1765,7 +1866,7 @@ const Travel = {
 function wireUI() {
   $('#verbBtn').onclick = () => UI.pickVerb(); $('#n1Btn').onclick = () => UI.pickN1(); $('#n2Btn').onclick = () => UI.pickN2(); $('#goBtn').onclick = () => UI.go();
   document.querySelectorAll('.big[data-v]').forEach(b => b.onclick = () => UI.big(b.dataset.v));
-  $('#invBtn').onclick = () => UI.inventory(); $('#menuBtn').onclick = () => UI.menu();
+  $('#invBtn').onclick = () => UI.inventory(); $('#menuBtn').onclick = () => UI.menu(); $('#mapBtn').onclick = () => UI.map(); $('#overlay').addEventListener('click', e => { if (e.target === $('#overlay') && $('#overlay').dataset.backdropClose === '1') UI.closeOverlay(); });
   $('#caption').onclick = () => TTS.skip();
   // joystick (5.1)
   let z = $('#joyzone'), base = $('#joybase'), knob = $('#joyknob'), pid = null, cx = 0, cy = 0;
@@ -2927,7 +3028,7 @@ function newGame(skipIntro) {
   Game.mode = 'room'; Game.mg = null; Game.beat = null; Game.ride = null; Game.arn = null; Game.hide = null; Game.heat = null; Game.btn = {}; Hint.lv = {};
   UI.closeOverlay(); UI.mgButtons(null); UI.cmd = { v: 'look', a: null, b: null }; UI.drawCmd();
   let seen = Save.ok && localStorage.getItem('sq3_v5_seen_intro');
-  const begin = () => { if (Save.ok) localStorage.setItem('sq3_v5_seen_intro', '1'); go('podbay', 260, 340); };
+  const begin = () => { if (Save.ok) localStorage.setItem('sq3_v5_seen_intro', '1'); go('podbay', 165, 316); };
   if (skipIntro) begin(); else Cut.play(CUTS.intro, begin, !!seen);
 }
 const RANKS = [[0, 'Recycling Candidate'], [150, 'Mop Trainee'], [300, 'Junior Sanitation Engineer'], [450, 'Galactic Custodian'], [600, 'Grand Wizard of Waste'], [690, 'Supreme Janitor of the Known Universe']];
@@ -2978,7 +3079,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 }
 
 
-// ===== BUILD 5.5 rooms, hotspots, fixes & painted mini-games (Finish Spec v5.1) =====
+// ===== BUILD 5.6 rooms, hotspots, fixes & painted mini-games (Finish Spec v5.1) =====
 (function () {
   // Helper: clone a clean background patch from a loaded plate image onto the canvas
   function platePatch(g, srcKey, sx, sy, sw, sh, dx, dy, dw, dh, alpha = 1) {
@@ -3791,7 +3892,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 })();
 
 
-// ===== BUILD 5.5 review fixes: replace flat-shape overlays with painted sprites (gameplay/hotspots/timing untouched) =====
+// ===== BUILD 5.6 review fixes: replace flat-shape overlays with painted sprites (gameplay/hotspots/timing untouched) =====
 (function () {
   // Draw a painted prop sprite. Anchor: 'c' centre, 'b' bottom-centre, 't' top-centre, 'tl' top-left.
   function P(g, name, x, y, w, h, anchor, rot, alpha) {
@@ -4065,6 +4166,469 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
   if (Rooms.scrap) Rooms.scrap.props = null;
 })();
 
+
+// ===== BUILD 5.6: room connectivity audit, walkable floor polygons, obstacles, Gull pit fix & Overall Map =====
+(function () {
+  const exT = (to, at, cond) => ({ x0: 250, x1: 390, y0: 296, y1: 306, to, at, cond });
+  const exB = (to, at, cond) => ({ x0: 250, x1: 390, y0: 376, y1: 400, to, at, cond });
+
+  // ---- 1. Act I: Freighter room physics, exits & Gull pit fix ----
+  EXIT_TO.freighter = ['mallardPit', 320, 350];
+  EXIT_TO.phleebhut = ['landing', 230, 356];
+  EXIT_TO.monolith = ['monoDock', 320, 362];
+  EXIT_TO.ortega = ['ortegaLanding', 320, 345];
+  EXIT_TO.pestulon = ['p80', 320, 360];
+
+  Rooms.podbay.walk = { x0: 26, x1: 614, y0: 296, y1: 326 };
+  Rooms.podbay.spawn = { x: 165, y: 316 };
+  Rooms.podbay.walkPoly = [[26, 314], [116, 314], [128, 298], [174, 298], [174, 308], [292, 308], [300, 300], [326, 300], [340, 308], [614, 308], [614, 326], [26, 326]];
+  Rooms.podbay.obstacles = [
+    { x0: 0, y0: 260, x1: 112, y1: 312 },     // escape pod wreckage
+    { x0: 176, y0: 260, x1: 288, y1: 306 },   // warp motivator crate
+  ];
+  Rooms.podbay.exits = [exR('scrap', [50, 356])];
+
+  Rooms.scrap.walk = { x0: 26, x1: 614, y0: 300, y1: 385 };
+  Rooms.scrap.spawn = { x: 140, y: 356 };
+  Rooms.scrap.walkPoly = [[26, 336], [160, 336], [190, 326], [350, 326], [385, 336], [614, 336], [614, 385], [26, 385]];
+  Rooms.scrap.obstacles = [
+    { x0: 196, y0: 290, x1: 342, y1: 334 },   // central debris pit hole (no walking on open air!)
+  ];
+  Rooms.scrap.exits = [
+    exL('podbay', [585, 316]),
+    exR('conveyor', [50, 360]),
+    { x0: 270, x1: 370, y0: 374, y1: 400, to: 'mallardPit', at: [200, 328] },
+  ];
+
+  Rooms.conveyor.walk = { x0: 26, x1: 500, y0: 332, y1: 385 };
+  Rooms.conveyor.spawn = { x: 120, y: 360 };
+  Rooms.conveyor.walkPoly = [[26, 338], [468, 338], [500, 358], [500, 385], [26, 385]];
+  Rooms.conveyor.exits = [exL('scrap', [585, 356])];
+
+  // Rail stops: solid catwalk floor polygons (no open-air walking, no hair-trigger 2px kill strips)
+  Rooms.rail.walk = { x0: 26, x1: 614, y0: 320, y1: 348 };
+  Rooms.rail.spawn = { x: 60, y: 334 };
+  Rooms.rail.zones = [];
+  Rooms.rail.exits = [{ x0: 0, x1: 34, y0: 0, y1: 400, to: 'conveyor', at: [450, 362] }, exR('rail2', [50, 338])];
+
+  Rooms.rail2.walk = { x0: 26, x1: 614, y0: 298, y1: 356 };
+  Rooms.rail2.spawn = { x: 60, y: 338 };
+  Rooms.rail2.walkPoly = [[26, 326], [614, 300], [614, 330], [26, 356]];
+  Rooms.rail2.zones = [];
+  Rooms.rail2.exits = [exL('rail', [585, 334]), exR('rail3', [50, 334])];
+
+  Rooms.rail3.walk = { x0: 26, x1: 614, y0: 318, y1: 348 };
+  Rooms.rail3.spawn = { x: 60, y: 334 };
+  Rooms.rail3.zones = [];
+  Rooms.rail3.exits = [exL('rail2', [585, 316]), exR('grabber', [50, 354])];
+
+  Rooms.grabber.walk = { x0: 26, x1: 614, y0: 330, y1: 380 };
+  Rooms.grabber.spawn = { x: 60, y: 354 };
+  Rooms.grabber.exits = [exL('rail3', [585, 334]), exR('tanker', [50, 356])];
+
+  Rooms.tanker.walk = { x0: 26, x1: 614, y0: 332, y1: 382 };
+  Rooms.tanker.spawn = { x: 60, y: 356 };
+  Rooms.tanker.exits = [exL('grabber', [585, 354]), exR('carcass', [50, 358])];
+
+  Rooms.tankerIn.walk = { x0: 26, x1: 556, y0: 332, y1: 385 };
+  Rooms.tankerIn.spawn = { x: 90, y: 358 };
+  Rooms.tankerIn.walkPoly = [[26, 342], [516, 334], [556, 360], [556, 385], [26, 385]];
+  Rooms.tankerIn.exits = [exL('tanker', [320, 356])];
+
+  Rooms.carcass.walk = { x0: 26, x1: 614, y0: 326, y1: 385 };
+  Rooms.carcass.spawn = { x: 60, y: 358 };
+  Rooms.carcass.walkPoly = [[26, 338], [190, 338], [220, 348], [430, 348], [460, 338], [614, 338], [614, 385], [26, 385]];
+  Rooms.carcass.obstacles = [
+    { x0: 205, y0: 260, x1: 425, y1: 344 },   // giant carved head & rusted hull
+  ];
+  // East from carcass lands on WEST catwalk of Gull pit
+  Rooms.carcass.exits = [exL('tanker', [585, 356]), exR('mallardPit', [55, 356])];
+
+  // Gull pit: safe grated catwalk & pit floor, solid Rusty Gull fuselage, NO invisible catwalk slip tripwire!
+  Rooms.mallardPit.walk = { x0: 26, x1: 614, y0: 308, y1: 385 };
+  Rooms.mallardPit.spawn = { x: 200, y: 352 };
+  Rooms.mallardPit.walkPoly = [[26, 326], [150, 326], [155, 308], [250, 308], [255, 326], [614, 326], [614, 385], [26, 385]];
+  Rooms.mallardPit.obstacles = [
+    { x0: 258, y0: 260, x1: 540, y1: 324 },   // Rusty Gull hull & landing gear
+  ];
+  Rooms.mallardPit.zones = []; // Removed x:90..96 accidental slip trigger on normal catwalk!
+  Rooms.mallardPit.text = 'A salvage pit holding a small, battered ship: the Rusty Gull. Its hatch is high on the hull. A grated catwalk leads west to the ship carcass, and a climb north returns to the scrap graveyard.';
+  Rooms.mallardPit.look = () => 'The Rusty Gull. ' + (F.motivatorPlaced ? 'A motivator now sits in its top compartment. ' : 'Its top compartment is empty; no motivator. ') + (F.ladderAtMallard ? 'Your ladder leans on the hull.' : 'The hatch is too high to reach.') + ' The far east corner drops steeply into dark junk.';
+  {
+    let sh = Rooms.mallardPit.hot.find(h => h.id === 'slope');
+    if (sh) { sh.x = 545; sh.y = 320; sh.w = 90; sh.h = 75; sh.look = 'A slick drop-off into dark scrap at the far east edge of the pit. Better not climb down it.'; }
+  }
+  // West from Gull pit returns to EAST of carcass; North climbs to South of scrap
+  Rooms.mallardPit.exits = [
+    exL('carcass', [585, 358]),
+    { x0: 150, x1: 248, y0: 308, y1: 318, to: 'scrap', at: [320, 366] },
+  ];
+
+  Rooms.hollow.walk = { x0: 26, x1: 614, y0: 318, y1: 385 };
+  Rooms.hollow.spawn = { x: 320, y: 360 };
+  Rooms.hollow.walkPoly = [[26, 348], [110, 320], [530, 320], [614, 344], [614, 385], [26, 385]];
+  Rooms.hollow.exits = [{ x0: 270, x1: 370, y0: 318, y1: 326, to: 'scrap', at: [170, 356], cond: () => has('ladder') ? true : 'You reach for the hole above. Without a ladder in hand, you are stuck down here.' }];
+
+  Rooms.cockpit.walk = { x0: 120, x1: 520, y0: 334, y1: 385 };
+  Rooms.cockpit.spawn = { x: 320, y: 356 };
+
+  // ---- 2. Act II: Phleebhut desert grid & physics ----
+  Rooms.landing.walk = { x0: 26, x1: 614, y0: 322, y1: 385 };
+  Rooms.landing.spawn = { x: 230, y: 356 };
+  Rooms.landing.obstacles = [
+    { x0: 295, y0: 280, x1: 455, y1: 344 },   // crashed pod/junk pile
+    { x0: 0, y0: 280, x1: 72, y1: 334 },      // cactus & sign on far left
+  ];
+
+  Rooms.mog42.walk = { x0: 26, x1: 614, y0: 296, y1: 385 };
+  Rooms.mog42.spawn = { x: 160, y: 352 };
+  Rooms.mog42.obstacles = [
+    { x0: 168, y0: 260, x1: 222, y1: 332 },   // Mog statue left cheek
+    { x0: 312, y0: 260, x1: 478, y1: 336 },   // Mog statue right cheek/base
+  ];
+  Rooms.mog42.zones = [{ x0: 224, x1: 308, y0: 296, y1: 314, on: () => go('shop', 320, 362) }];
+  Rooms.mog42.exits = [
+    exL('d41', [585, 344]),
+    { x0: 40, x1: 164, y0: 296, y1: 304, to: 'r54', at: [320, 340] },
+  ];
+
+  Rooms.shop.walk = { x0: 60, x1: 580, y0: 334, y1: 385 };
+  Rooms.shop.spawn = { x: 320, y: 362 };
+  Rooms.shop.exits = [
+    { x0: 0, x1: 72, y0: 0, y1: 400, to: 'mog42', at: [265, 342] },
+    { x0: 568, x1: 640, y0: 0, y1: 400, to: 'mog42', at: [265, 342] },
+    exB('mog42', [265, 342]),
+  ];
+
+  Rooms.mog421.walk = { x0: 26, x1: 600, y0: 330, y1: 380 };
+  Rooms.mog421.spawn = { x: 100, y: 356 };
+  Rooms.mog421.exits = [exL('mog42', [490, 348])];
+
+  // Canyon pass (d45): keep Roger on the central canyon floor, off vertical cliffs
+  Rooms.d45.walkPoly = [[26, 336], [190, 332], [235, 296], [405, 296], [450, 332], [614, 336], [614, 385], [26, 385]];
+  Rooms.d46.walkPoly = [[26, 326], [614, 326], [614, 385], [26, 385]];
+  // Mesa trail (d50): keep Roger off the sheer cliff void on far left
+  Rooms.d50.walkPoly = [[26, 346], [190, 332], [250, 296], [420, 296], [614, 330], [614, 385], [26, 385]];
+  Rooms.d51.obstacles = [
+    { x0: 26, y0: 296, x1: 165, y1: 334 },    // giant skull/ribcage left
+    { x0: 480, y0: 296, x1: 614, y1: 334 },   // giant skull/ribcage right
+  ];
+  Rooms.overhang52.obstacles = [
+    { x0: 26, y0: 280, x1: 165, y1: 332 },    // left rock arch pillar
+  ];
+  // Remove disorienting South wrap-around between d50 and d51 so desert is a true 2-row grid
+  Rooms.d50.exits = [exT('snake53', [320, 365]), exR('d47', [50, 344])];
+  Rooms.d51.exits = [exT('d41', [320, 365]), exL('d48', [585, 344])];
+
+  // ---- 3. Act III: Monolith Burger ----
+  Rooms.monoDock.walk = { x0: 26, x1: 614, y0: 338, y1: 385 };
+  Rooms.monoDock.spawn = { x: 320, y: 362 };
+  Rooms.monoDock.exits = [exR('floor', [55, 362])];
+
+  Rooms.floor.walk = { x0: 26, x1: 614, y0: 300, y1: 385 };
+  Rooms.floor.spawn = { x: 160, y: 368 };
+  Rooms.floor.obstacles = [
+    { x0: 205, y0: 314, x1: 380, y1: 360 },   // center vinyl booth
+    { x0: 465, y0: 308, x1: 540, y1: 348 },   // right booth (keeps x=560 bully zone open!)
+  ];
+  Rooms.floor.exits = [
+    exL('monoDock', [585, 362]),
+    { x0: 270, x1: 360, y0: 300, y1: 306, to: 'counter', at: [320, 364] },
+    { x0: 36, x1: 150, y0: 300, y1: 306, to: 'arcade', at: [320, 364] },
+  ];
+
+  Rooms.counter.walk = { x0: 60, x1: 580, y0: 342, y1: 385 };
+  Rooms.counter.spawn = { x: 320, y: 364 };
+  Rooms.counter.exits = [
+    { x0: 0, x1: 72, y0: 0, y1: 400, to: 'floor', at: [320, 310] },
+    { x0: 568, x1: 640, y0: 0, y1: 400, to: 'floor', at: [320, 310] },
+    exB('floor', [320, 310]),
+  ];
+
+  Rooms.arcade.walk = { x0: 60, x1: 580, y0: 332, y1: 385 };
+  Rooms.arcade.spawn = { x: 320, y: 364 };
+  Rooms.arcade.exits = [
+    { x0: 0, x1: 72, y0: 0, y1: 400, to: 'floor', at: [110, 326] },
+    { x0: 568, x1: 640, y0: 0, y1: 400, to: 'floor', at: [110, 326] },
+    exB('floor', [110, 326]),
+  ];
+
+  // ---- 4. Act IV: Ortega ----
+  Rooms.ortegaLanding.walk = { x0: 26, x1: 614, y0: 318, y1: 380 };
+  Rooms.ortegaLanding.spawn = { x: 320, y: 346 };
+  Rooms.lavaLedge.walk = { x0: 26, x1: 614, y0: 320, y1: 378 };
+  Rooms.lavaLedge.spawn = { x: 60, y: 346 };
+  Rooms.lavaLedge.walkPoly = [[26, 330], [180, 330], [230, 320], [614, 320], [614, 378], [26, 378]];
+  Rooms.station.walk = { x0: 26, x1: 614, y0: 318, y1: 378 };
+  Rooms.crevice.walk = { x0: 26, x1: 614, y0: 304, y1: 350 };
+  Rooms.crevice.spawn = { x: 320, y: 325 };
+  // Crevice: keep Roger on the rock ledges & narrow bridge (no walking over open lava chasm!)
+  Rooms.crevice.walkPoly = [
+    [26, 304], [228, 304], [228, 314], [392, 314], [392, 304], [614, 304],
+    [614, 350], [392, 350], [392, 336], [228, 336], [228, 350], [26, 350]
+  ];
+  Rooms.volcanoBase.walk = { x0: 26, x1: 614, y0: 296, y1: 380 };
+  Rooms.volcanoBase.walkPoly = [[26, 318], [355, 318], [375, 296], [465, 296], [485, 318], [614, 318], [614, 380], [26, 380]];
+  Rooms.rim.walk = { x0: 60, x1: 580, y0: 306, y1: 360 };
+  Rooms.rim.spawn = { x: 260, y: 334 };
+  Rooms.rim.obstacles = [
+    { x0: 365, y0: 260, x1: 555, y1: 320 },   // force-field generator dome
+  ];
+
+  // ---- 5. Act V: Pestulon / ScumSoft HQ ----
+  Rooms.p80.walk = { x0: 26, x1: 614, y0: 336, y1: 385 };
+  Rooms.p80.spawn = { x: 200, y: 360 };
+  Rooms.p81.walk = { x0: 26, x1: 614, y0: 336, y1: 385 };
+  Rooms.p81.spawn = { x: 80, y: 360 };
+  Rooms.p85.walk = { x0: 26, x1: 614, y0: 330, y1: 372 };
+  Rooms.p85.spawn = { x: 60, y: 352 };
+  Rooms.p86.walk = { x0: 26, x1: 614, y0: 330, y1: 378 };
+  Rooms.p86.spawn = { x: 80, y: 354 };
+
+  Rooms.hall90.walk = { x0: 26, x1: 614, y0: 300, y1: 385 };
+  Rooms.hall90.spawn = { x: 460, y: 364 };
+  Rooms.hall90.obstacles = [
+    { x0: 118, y0: 270, x1: 382, y1: 354 },   // central cubicle partition walls (hallway wraps cleanly around!)
+  ];
+  Rooms.hall90.exits = [
+    exL('break91', [555, 358]),
+    exR('cubicles', [55, 358], () => S.worn.coveralls ? true : 'Wandering the cubicles in your own clothes would get you noticed. Wear the company coveralls.'),
+    { x0: 388, x1: 470, y0: 300, y1: 312, to: 'gel95', at: [100, 368], cond: () => F.doorOpen ? true : 'The security door is locked.' },
+    { x0: 540, x1: 614, y0: 300, y1: 308, to: 'gel95', at: [100, 368], cond: () => F.doorOpen ? true : 'The security door is locked.' },
+  ];
+
+  Rooms.break91.walk = { x0: 26, x1: 614, y0: 322, y1: 385 };
+  Rooms.break91.spawn = { x: 520, y: 358 };
+  Rooms.break91.obstacles = [
+    { x0: 255, y0: 310, x1: 415, y1: 344 },   // center break room table
+  ];
+  Rooms.break91.exits = [exR('hall90', [60, 362])];
+
+  Rooms.closet.walk = { x0: 210, x1: 420, y0: 350, y1: 388 };
+  Rooms.closet.spawn = { x: 300, y: 372 };
+  Rooms.closet.exits = [
+    { x0: 210, x1: 230, y0: 350, y1: 388, to: 'hall90', at: [85, 364] },
+    { x0: 400, x1: 420, y0: 350, y1: 388, to: 'hall90', at: [85, 364] },
+  ];
+
+  Rooms.cubicles.walk = { x0: 26, x1: 614, y0: 334, y1: 385 };
+  Rooms.cubicles.spawn = { x: 70, y: 358 };
+  Rooms.cubicles.exits = [
+    exL('hall90', [580, 360]),
+    exR('elmo93', [60, 362]),
+    { x0: 510, x1: 600, y0: 376, y1: 385, to: 'copier92', at: [320, 356] },
+  ];
+
+  Rooms.copier92.walk = { x0: 26, x1: 614, y0: 332, y1: 385 };
+  Rooms.copier92.spawn = { x: 320, y: 368 };
+  Rooms.copier92.obstacles = [
+    { x0: 150, y0: 300, x1: 295, y1: 356 },   // copier & paper stacks left
+    { x0: 355, y0: 300, x1: 475, y1: 356 },   // paper stacks right (leaves clear path to North exit!)
+  ];
+  Rooms.copier92.exits = [
+    { x0: 280, x1: 360, y0: 332, y1: 342, to: 'cubicles', at: [555, 368], cond: () => has('portrait') ? "You cannot walk around with the boss's portrait under your arm. Hang it back on the wall." : true },
+  ];
+
+  Rooms.elmo93.walk = { x0: 26, x1: 614, y0: 332, y1: 385 };
+  Rooms.elmo93.spawn = { x: 70, y: 362 };
+  Rooms.elmo93.obstacles = [
+    { x0: 215, y0: 310, x1: 470, y1: 360 },   // Elmo's executive desk
+  ];
+  Rooms.elmo93.exits = [exL('cubicles', [580, 358])];
+
+  Rooms.gel95.walk = { x0: 26, x1: 614, y0: 336, y1: 385 };
+  Rooms.gel95.spawn = { x: 100, y: 368 };
+  Rooms.gel95.obstacles = [
+    { x0: 42, y0: 290, x1: 265, y1: 358 },    // giant glowing green gel tank
+  ];
+  Rooms.gel95.exits = [exL('hall90', [430, 322])];
+
+  Rooms.hangar94.walk = { x0: 26, x1: 614, y0: 344, y1: 385 };
+  Rooms.hangar94.spawn = { x: 200, y: 366 };
+
+  // ---- 6. Overall Map Modal (UI.map) ----
+  const ACT_MAPS = {
+    1: {
+      name: 'Act I: Garbage Freighter',
+      nodes: [
+        { id: 'podbay',     label: 'Pod Bay',     x: 70,  y: 95,  desc: 'Start here. East to Scrap Graveyard.' },
+        { id: 'scrap',      label: 'Scrap Yard',  x: 195, y: 95,  desc: 'West: Pod Bay | East: Conveyor | South: Gull Pit | Hole: Debris Hollow.' },
+        { id: 'conveyor',   label: 'Conveyor',    x: 325, y: 95,  desc: 'West: Scrap Yard | Ride buckets & jump at top to Rail Stop 1.' },
+        { id: 'rail',       label: 'Rail 1',      x: 455, y: 55,  desc: 'West: Conveyor | East: Rail Stop 2.' },
+        { id: 'rail2',      label: 'Rail 2',      x: 565, y: 55,  desc: 'West: Rail Stop 1 | East: Rail Junction.' },
+        { id: 'rail3',      label: 'Rail 3',      x: 565, y: 145, desc: 'West: Rail Stop 2 | East: Grabber Station.' },
+        { id: 'grabber',    label: 'Grabber',     x: 455, y: 185, desc: 'West: Rail Junction | East: Tanker Hull. Crane controls here.' },
+        { id: 'tanker',     label: 'Tanker Hull', x: 335, y: 185, desc: 'West: Grabber | East: Ship Carcass | Hatch: Tanker Interior.' },
+        { id: 'tankerIn',   label: 'Tanker In',   x: 335, y: 275, desc: 'Inside the hull. Exit West to Tanker Hull.' },
+        { id: 'carcass',    label: 'Carcass',     x: 215, y: 185, desc: 'West: Tanker Hull | East: Gull Pit.' },
+        { id: 'mallardPit', label: 'Gull Pit',    x: 195, y: 275, desc: 'West: Ship Carcass | North: Scrap Yard | Ladder: Cockpit.' },
+        { id: 'hollow',     label: 'Hollow',      x: 70,  y: 195, desc: 'Under the scrap pit. Climb North with ladder to Scrap Yard.' },
+      ],
+      edges: [
+        ['podbay', 'scrap', 0], ['scrap', 'conveyor', 0], ['scrap', 'hollow', 1],
+        ['scrap', 'mallardPit', 0], ['conveyor', 'rail', 1],
+        ['rail', 'rail2', 0], ['rail2', 'rail3', 0], ['rail3', 'grabber', 0],
+        ['grabber', 'tanker', 0], ['tanker', 'tankerIn', 1],
+        ['tanker', 'carcass', 0], ['carcass', 'mallardPit', 0],
+      ],
+    },
+    2: {
+      name: 'Act II: Phleebhut Desert',
+      nodes: [
+        { id: 'overhang52', label: 'Overhang',  x: 60,  y: 135, desc: 'East: Snake Dunes. Pustule pods overhead.' },
+        { id: 'snake53',    label: 'Snake 53',  x: 135, y: 135, desc: 'West: Overhang | East: Canyon 46 | South: Mesa 50.' },
+        { id: 'd46',        label: 'Cactus 46', x: 210, y: 135, desc: 'West: Snake 53 | East: Canyon 45 | South: Wastes 47.' },
+        { id: 'd45',        label: 'Canyon 45', x: 285, y: 135, desc: 'West: Cactus 46 | East: Dunes 44 | South: Salt 48.' },
+        { id: 'd44',        label: 'Dunes 44',  x: 360, y: 135, desc: 'West: Canyon 45 | East: Landing | North: Scorched (danger!).' },
+        { id: 'landing',    label: 'Landing',   x: 435, y: 135, desc: 'West: Dunes 44 | East: Dunes 41 | Ship: Cockpit.' },
+        { id: 'd41',        label: 'Dunes 41',  x: 510, y: 135, desc: 'West: Landing | East: Mog Statue | South: Bone Pit 51 | North: Scorched.' },
+        { id: 'mog42',      label: 'Mog Statue',x: 585, y: 135, desc: 'West: Dunes 41 | Door: Shop | Lift: Machinery | North: Scorched.' },
+        { id: 'r54',        label: 'Scorched!', x: 470, y: 45,  desc: 'Fatal scorched ground north of 44, 41 & Mog!', danger: 1 },
+        { id: 'd50',        label: 'Mesa 50',   x: 135, y: 235, desc: 'North: Snake 53 | East: Wastes 47.' },
+        { id: 'd47',        label: 'Wastes 47', x: 210, y: 235, desc: 'North: Cactus 46 | West: Mesa 50 | East: Salt 48.' },
+        { id: 'd48',        label: 'Salt 48',   x: 285, y: 235, desc: 'North: Canyon 45 | West: Wastes 47 | East: Bone Pit 51.' },
+        { id: 'd51',        label: 'Bone Pit',  x: 510, y: 235, desc: 'North: Dunes 41 | West: Salt 48.' },
+        { id: 'shop',       label: 'Wonders',   x: 540, y: 295, desc: "World o' Wonders shop. Exit to Mog Statue." },
+        { id: 'mog421',     label: 'Machinery', x: 605, y: 235, desc: 'Inside Mog head. West lift returns to Mog Statue.' },
+      ],
+      edges: [
+        ['overhang52', 'snake53', 0], ['snake53', 'd46', 0], ['d46', 'd45', 0],
+        ['d45', 'd44', 0], ['d44', 'landing', 0], ['landing', 'd41', 0], ['d41', 'mog42', 0],
+        ['snake53', 'd50', 0], ['d46', 'd47', 0], ['d45', 'd48', 0], ['d41', 'd51', 0],
+        ['d50', 'd47', 0], ['d47', 'd48', 0], ['d48', 'd51', 0],
+        ['mog42', 'shop', 1], ['mog42', 'mog421', 1],
+        ['d44', 'r54', 1], ['d41', 'r54', 1], ['mog42', 'r54', 1],
+      ],
+    },
+    3: {
+      name: 'Act III: Monolith Burger',
+      nodes: [
+        { id: 'monoDock', label: 'Docking Pad', x: 130, y: 210, desc: 'East: Restaurant Floor | Ship: Cockpit.' },
+        { id: 'floor',    label: 'Dining Floor',x: 340, y: 210, desc: 'West: Dock | North-Left: Arcade | North: Order Counter.' },
+        { id: 'arcade',   label: 'Arcade',      x: 240, y: 95,  desc: 'Astro Chicken cabinet. Exit back to Dining Floor.' },
+        { id: 'counter',  label: 'Counter',     x: 450, y: 95,  desc: 'Order a Fun Meal. Exit back to Dining Floor.' },
+      ],
+      edges: [
+        ['monoDock', 'floor', 0], ['floor', 'arcade', 0], ['floor', 'counter', 0],
+      ],
+    },
+    4: {
+      name: 'Act IV: Ortega Volcano',
+      nodes: [
+        { id: 'rim',           label: 'Volcano Rim', x: 100, y: 80,  desc: 'Shield generator vent. West/South down to Volcano Base.' },
+        { id: 'volcanoBase',   label: 'Volcano Base',x: 100, y: 205, desc: 'North trail: Volcano Rim | East: Crevice.' },
+        { id: 'crevice',       label: 'Crevice',     x: 225, y: 205, desc: 'West: Volcano Base | East: Ortega Landing. Rock bridge!' },
+        { id: 'ortegaLanding', label: 'Landing',     x: 350, y: 205, desc: 'West: Crevice | East: Lava Ledge | Ship: Cockpit.' },
+        { id: 'lavaLedge',     label: 'Lava Ledge',  x: 475, y: 205, desc: 'West: Ortega Landing | East: Research Station.' },
+        { id: 'station',       label: 'Station',     x: 585, y: 205, desc: 'West: Lava Ledge. Pirates, pole, detonator.' },
+      ],
+      edges: [
+        ['rim', 'volcanoBase', 0], ['volcanoBase', 'crevice', 0],
+        ['crevice', 'ortegaLanding', 0], ['ortegaLanding', 'lavaLedge', 0], ['lavaLedge', 'station', 0],
+      ],
+    },
+    5: {
+      name: 'Act V: Pestulon / ScumSoft HQ',
+      nodes: [
+        { id: 'p80',      label: 'Forest',      x: 75,  y: 265, desc: 'East: ScumSoft Clearing | Ship: Cockpit.' },
+        { id: 'p81',      label: 'Clearing',    x: 185, y: 265, desc: 'West: Forest | East: Guard Gate (stealth belt!).' },
+        { id: 'p85',      label: 'Guard Gate',  x: 300, y: 265, desc: 'East: Inner Ramp. Keep stealth belt active!' },
+        { id: 'p86',      label: 'Inner Ramp',  x: 415, y: 265, desc: 'Use elevator button to enter ScumSoft Office Hall.' },
+        { id: 'break91',  label: 'Break Room',  x: 95,  y: 145, desc: 'East: Office Hall.' },
+        { id: 'closet',   label: 'Closet',      x: 185, y: 58,  desc: 'Coveralls & Vaporizer. Exit to Office Hall.' },
+        { id: 'hall90',   label: 'Office Hall', x: 255, y: 145, desc: 'West: Break Room | Closet | North: Gel Chamber | East: Cubicles.' },
+        { id: 'cubicles', label: 'Cubicles',    x: 415, y: 145, desc: 'West: Office Hall | East: Elmo | South: Copier Room.' },
+        { id: 'elmo93',   label: "Elmo's Desk", x: 555, y: 145, desc: 'West: Cubicles. Keycard & portrait when Elmo steps out.' },
+        { id: 'copier92', label: 'Copier',      x: 555, y: 250, desc: 'North: Cubicles. Photocopy portrait, then re-hang it.' },
+        { id: 'gel95',    label: 'Gel Chamber', x: 350, y: 58,  desc: 'West: Office Hall | Rescue programmers -> Hangar.' },
+        { id: 'hangar94', label: 'Hangar',      x: 505, y: 58,  desc: 'Finale! Nukem Dukem & escape.' },
+      ],
+      edges: [
+        ['p80', 'p81', 0], ['p81', 'p85', 1], ['p85', 'p86', 1], ['p86', 'hall90', 1],
+        ['break91', 'hall90', 0], ['hall90', 'closet', 1], ['hall90', 'gel95', 0],
+        ['hall90', 'cubicles', 0], ['cubicles', 'elmo93', 0], ['cubicles', 'copier92', 0],
+        ['gel95', 'hangar94', 1],
+      ],
+    },
+  };
+
+  UI.map = function (actOverride) {
+    if (Game.mode === 'title') return;
+    let curR = cur();
+    let curAct = (curR && curR.actN) ? curR.actN : (ACT_OF_PLANET[S.planet] || Music.lastAct || 1);
+    let act = actOverride || curAct;
+    let data = ACT_MAPS[act] || ACT_MAPS[1];
+    let visited = S.visited || {};
+    let nodeById = {};
+    data.nodes.forEach(n => { nodeById[n.id] = n; });
+
+    // Determine which acts have at least one visited room (always include current act)
+    let unlockedActs = [1, 2, 3, 4, 5].filter(a => a === curAct || ACT_MAPS[a].nodes.some(n => visited[n.id]));
+
+    let svgParts = [
+      '<svg class="map-svg" viewBox="0 0 650 330" xmlns="http://www.w3.org/2000/svg">',
+      '<defs><marker id="mArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#ffcf4a"/></marker></defs>',
+    ];
+
+    // Draw connecting edges first
+    for (let [aId, bId, special] of data.edges) {
+      let a = nodeById[aId], b = nodeById[bId];
+      if (!a || !b) continue;
+      let stroke = special ? '#e6a83a' : '#6378a6';
+      let dash = special ? ' stroke-dasharray="5,4" marker-end="url(#mArr)"' : '';
+      svgParts.push('<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + stroke + '" stroke-width="' + (special ? 2 : 2.5) + '"' + dash + '/>');
+    }
+
+    // Draw room nodes
+    for (let n of data.nodes) {
+      let isCur = S.room === n.id;
+      let isVis = !!visited[n.id];
+      let fill = isCur ? '#ffd24a' : (n.danger ? '#5a1e24' : (isVis ? '#24525e' : '#212536'));
+      let stroke = isCur ? '#fff' : (n.danger ? '#e05555' : (isVis ? '#6fd0d8' : '#4a5272'));
+      let txtCol = isCur ? '#000' : (n.danger ? '#ffb8b8' : '#eef2ff');
+      let w = Math.max(66, n.label.length * 7.6 + 14), h = 28;
+      svgParts.push('<g class="map-node" data-id="' + n.id + '" style="cursor:pointer">');
+      svgParts.push('<rect x="' + (n.x - w / 2) + '" y="' + (n.y - h / 2) + '" width="' + w + '" height="' + h + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isCur ? 3 : 1.8) + '"/>');
+      svgParts.push('<text x="' + n.x + '" y="' + (n.y + 4) + '" text-anchor="middle" font-family="Courier New,monospace" font-size="11" font-weight="bold" fill="' + txtCol + '">' + n.label + '</text>');
+      if (isCur) {
+        svgParts.push('<text x="' + n.x + '" y="' + (n.y - h / 2 - 4) + '" text-anchor="middle" font-family="Courier New,monospace" font-size="10" font-weight="bold" fill="#ffd24a">YOU</text>');
+      }
+      svgParts.push('</g>');
+    }
+    svgParts.push('</svg>');
+
+    let tabsHtml = unlockedActs.length > 1
+      ? '<div class="map-tabs">' + unlockedActs.map(a => '<button class="btn map-tab' + (a === act ? ' cur' : '') + '" data-act="' + a + '">Act ' + a + '</button>').join('') + '</div>'
+      : '';
+    let curNode = nodeById[S.room];
+    let defaultInfo = S.room === 'cockpit'
+      ? 'Currently docked in the Rusty Gull cockpit (' + S.planet + '). Tap any room node for path details.'
+      : (curNode ? curNode.label + ': ' + curNode.desc : 'Tap any room node on the map to see its connections.');
+
+    let o = this.open(
+      '<div class="panel map-panel">' +
+        '<div class="map-head"><h2>' + data.name + '</h2><button class="btn" style="min-height:38px;padding:4px 12px;font-size:15px" data-x>Close</button></div>' +
+        tabsHtml +
+        '<div class="map-wrap">' + svgParts.join('') + '</div>' +
+        '<div class="map-legend">' +
+          '<span><i class="map-dot" style="background:#ffd24a"></i>You</span>' +
+          '<span><i class="map-dot" style="background:#24525e;border-color:#6fd0d8"></i>Visited</span>' +
+          '<span><i class="map-dot" style="background:#212536;border-color:#4a5272"></i>Unvisited</span>' +
+          '<span><i class="map-dot" style="background:#e6a83a"></i>Special / One-way</span>' +
+        '</div>' +
+        '<div class="map-info" id="mapInfo">' + defaultInfo + '</div>' +
+      '</div>'
+    );
+    o.dataset.backdropClose = '1';
+    o.querySelector('[data-x]').onclick = () => this.closeOverlay();
+    o.querySelectorAll('.map-tab').forEach(b => b.onclick = () => { sfx('click'); this.map(Number(b.dataset.act)); });
+    o.querySelectorAll('.map-node').forEach(g => g.addEventListener('click', () => {
+      let n = nodeById[g.dataset.id];
+      if (n) { sfx('click'); $('#mapInfo').textContent = n.label + ': ' + n.desc; }
+    }));
+  };
+})();
+
 // ---- window.__selfTest(): comprehensive headless checks for spec v5.0 section 21 + Finish Spec v5.1 ----
 window.__selfTest = function () {
   const res = [], T = TUNING, ok = (name, cond, info) => res.push({ name, pass: !!cond, info: info == null ? '' : String(info) });
@@ -4075,9 +4639,9 @@ window.__selfTest = function () {
   const exitCond = (room, to) => { let e = Rooms[room].exits.find(x => x.to === to); return e ? (e.cond ? e.cond() : true) : 'no exit'; };
   try {
     // 1. build stamp + save rules
-    ok('BUILD 5.5 stamp constant', T.BUILD === 'BUILD 5.5', T.BUILD);
-    ok('BUILD 5.5 in <title>', document.title.includes(T.BUILD), document.title);
-    ok('BUILD 5.5 in HUD', (document.getElementById('hudStamp') || {}).textContent === T.BUILD);
+    ok('BUILD 5.6 stamp constant', T.BUILD === 'BUILD 5.6', T.BUILD);
+    ok('BUILD 5.6 in <title>', document.title.includes(T.BUILD), document.title);
+    ok('BUILD 5.6 in HUD', (document.getElementById('hudStamp') || {}).textContent === T.BUILD);
     ok('save key sq3_v6 / v6', T.SAVE_KEY === 'sq3_v6' && T.SAVE_VERSION === 6);
     ok('sq3_v5 & sq3_v4 saves rejected', !Save.valid({ v: 5, s: { room: 'podbay' } }) && !Save.valid({ v: 4, s: { room: 'podbay' } }) && !Save.valid({ bad: true }));
 
