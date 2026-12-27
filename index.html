@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
-<title>Space Quest III Remake - BUILD 5.8</title>
+<title>Space Quest III Remake - BUILD 5.9</title>
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courier New",Courier,monospace;overflow:hidden;touch-action:manipulation}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;--fs:20px}
@@ -84,7 +84,7 @@ html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courie
 </style></head>
 <body>
 <div id="app">
- <div id="hud"><span id="hudStamp">BUILD 5.8</span><span id="hudRoom"></span><span id="hudCash">0 bz</span><span id="hudScore">0</span><button id="mapBtn" class="btn">MAP</button><button id="menuBtn" class="btn">MENU</button></div>
+ <div id="hud"><span id="hudStamp">BUILD 5.9</span><span id="hudRoom"></span><span id="hudCash">0 bz</span><span id="hudScore">0</span><button id="mapBtn" class="btn">MAP</button><button id="menuBtn" class="btn">MENU</button></div>
  <div id="main">
   <div id="left">
    <div id="stage"><canvas id="cv" width="640" height="400"></canvas><div id="banner"></div><div id="mgpanel"></div></div>
@@ -101,7 +101,7 @@ html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courie
 <script>'use strict';
 // ===== TUNING: every timer, fight tick and verified number lives here (spec 18.7) =====
 const TUNING = {
-  BUILD: 'BUILD 5.8', SAVE_KEY: 'sq3_v6', SAVE_VERSION: 6,
+  BUILD: 'BUILD 5.9', SAVE_KEY: 'sq3_v6', SAVE_VERSION: 6,
   WALK_SPEED: 130,            // logical px per second
   JOY_DEADZONE: 0.20,         // spec 5.1
   TTS_RATE: 0.98, TTS_PITCH: 1.0, TTS_MAX_CHARS: 220, TTS_MAX_STACK: 2,
@@ -585,7 +585,7 @@ const Art = {
   }
 };
 
-// ===== BUILD 5.8 art layer: embedded painted plates + sprites (Finish Spec v5.1) =====
+// ===== BUILD 5.9 art layer: embedded painted plates + sprites (Finish Spec v5.1) =====
 const PLATES = {
   // Act 0: Cockpit
   cockpit:       { src: 'gen-cockpit', c: [0, 0, 1], kind: 'direct' },
@@ -813,7 +813,7 @@ function actFx(g, R, t) {
   }
 }
 
-// ===== BUILD 5.8 character & vignette painters (Sections 3.3, 3.5, 10, 11, 12) =====
+// ===== BUILD 5.9 character & vignette painters (Sections 3.3, 3.5, 10, 11, 12) =====
 const _janProc = Art.janitor.bind(Art), _npcProc = Art.npc.bind(Art);
 
 function playPose(kind, dur = 0.45, onDone = null) {
@@ -1056,7 +1056,7 @@ function hot(id) { return cur().hot.find(h => h.id === id && (!h.show || h.show(
 function near(id, d = 110) { let h = hot(id); if (!h) return false; let cx = h.x + h.w / 2, cy = Math.min(h.y + h.h, cur().walk.y1); return Math.abs(S.x - cx) < d + h.w / 2 && Math.abs(S.y - cy) < d; }
 function needNear(id, d) { if (near(id, d)) return true; say(pick(['Get closer first. Your arms are average length.', 'Walk over there first. Telekinesis is not on your resume.', 'You need to be next to it. Go on, it will not bite. Probably.'])); return false; }
 
-// ---- BUILD 5.8: walkable floor polygons, solid obstacles & smooth sliding ----
+// ---- BUILD 5.9: walkable floor polygons, solid obstacles & smooth sliding ----
 function ptInPoly(px, py, poly) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -1311,7 +1311,7 @@ function render(g) {
   g.save(); if (Game.shake > 0) g.translate(rnd(-3, 3), rnd(-2, 2));
   g.drawImage(Art.plate(S.room), 0, 0);
   if (R.draw) R.draw(g, Game.t);
-  // BUILD 5.8: dashed proximity outline around nearby hotspots removed (it drew a dashed box around Roger)
+  // BUILD 5.9: dashed proximity outline around nearby hotspots removed (it drew a dashed box around Roger)
   let sc = R.scale ? R.scale(S.y) : roomScale(S.room, S.y);
   let actors = Game.mode === 'death' ? [] : [{ y: S.y, d: () => { Art.shadow(g, S.x, S.y, 14 * sc); if (!R.hideJan) Art.janitor(g, S.x, S.y, S.facing, Game.moving ? Game.frame : 0, sc, { still: !Game.moving, hat: S.worn.hat, invis: S.worn.beltOn, suit: S.worn.coveralls ? '#c8a860' : null, suitD: S.worn.coveralls ? '#9a7f40' : null }); } }];
   if (Game.arn) actors.push({ y: Game.arn.y, d: () => Art.npc(g, 'arnoid', Game.arn.x, Game.arn.y, Game.t, Game.arn.f) });
@@ -1327,7 +1327,7 @@ function render(g) {
 function beat(sec, fn) { Game.beat = { t: sec, fn }; }
 
 
-// ===== BUILD 5.8 background music (Finish Spec v5.1 section 14) =====
+// ===== BUILD 5.9 background music (Finish Spec v5.1 section 14) =====
 // All music is generated live with the Web Audio API (oscillators + filtered noise), like the sound effects.
 // Every tune below is original, written for this remake. No audio files, no network.
 const MUS_KEY = 'sq3_v5_mute_music';
@@ -3157,7 +3157,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 }
 
 
-// ===== BUILD 5.8 rooms, hotspots, fixes & painted mini-games (Finish Spec v5.1) =====
+// ===== BUILD 5.9 rooms, hotspots, fixes & painted mini-games (Finish Spec v5.1) =====
 (function () {
   // Helper: clone a clean background patch from a loaded plate image onto the canvas
   function platePatch(g, srcKey, sx, sy, sw, sh, dx, dy, dw, dh, alpha = 1) {
@@ -4020,7 +4020,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 })();
 
 
-// ===== BUILD 5.8 review fixes: replace flat-shape overlays with painted sprites (gameplay/hotspots/timing untouched) =====
+// ===== BUILD 5.9 review fixes: replace flat-shape overlays with painted sprites (gameplay/hotspots/timing untouched) =====
 (function () {
   // Draw a painted prop sprite. Anchor: 'c' centre, 'b' bottom-centre, 't' top-centre, 'tl' top-left.
   function P(g, name, x, y, w, h, anchor, rot, alpha) {
@@ -4295,7 +4295,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 })();
 
 
-// ===== BUILD 5.8: room connectivity audit, walkable floor polygons, obstacles, Gull pit fix & Overall Map =====
+// ===== BUILD 5.9: room connectivity audit, walkable floor polygons, obstacles, Gull pit fix & Overall Map =====
 (function () {
   const exT = (to, at, cond) => ({ x0: 250, x1: 390, y0: 296, y1: 306, to, at, cond });
   const exB = (to, at, cond) => ({ x0: 250, x1: 390, y0: 376, y1: 400, to, at, cond });
@@ -4838,6 +4838,806 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 })();
 
 // ---- window.__selfTest(): comprehensive headless checks for spec v5.0 section 21 + Finish Spec v5.1 ----
+
+// ===== BUILD 5.9: Overhead Grabber rail loop, floor claw-drop cutaways, Gull bay drop, Reactor/Wire & Floor Hatch, Pilot Seat fix, Walkway foreground handrails =====
+(function () {
+  const GRAB_LOOP = [
+    { id: 'grabber',    roomId: 'grabber',    label: 'Grabber Station', canExit: true,  dropX: 320, dropY: 315 },
+    { id: 'tanker',     roomId: 'tanker',     label: 'Tanker Hull',     canExit: false, dropX: 320, dropY: 295 },
+    { id: 'carcass',    roomId: 'carcass',    label: 'Ship Carcass',    canExit: false, dropX: 320, dropY: 265 },
+    { id: 'mallardPit', roomId: 'mallardPit', label: 'Gull Pit',        canExit: false, dropX: 461, dropY: 162 },
+    { id: 'scrap',      roomId: 'scrap',      label: 'Scrap Yard',      canExit: false, dropX: 320, dropY: 300 },
+    { id: 'podbay',     roomId: 'podbay',     label: 'Pod Bay',         canExit: false, dropX: 320, dropY: 175 },
+  ];
+
+  Grabber.LOOP = GRAB_LOOP;
+
+  function drawPodbayPatch(g) {
+    let im = ArtIO.img('hd-scrap-bay');
+    if (!ArtIO.ready(im)) return;
+    let sx = im.naturalWidth / 640, sy = im.naturalHeight / 400;
+    g.save();
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(im, 240 * sx, 38 * sy, 166 * sx, 104 * sy, 236, 144, 170, 118);
+    g.drawImage(im, 236 * sx, 276 * sy, 170 * sx, 26 * sy, 236, 256, 170, 26);
+    let gr = g.createRadialGradient(321, 214, 30, 321, 214, 100);
+    gr.addColorStop(0, 'rgba(14,12,10,0.45)');
+    gr.addColorStop(1, 'rgba(14,12,10,0)');
+    g.fillStyle = gr; g.fillRect(228, 140, 186, 142);
+    g.restore();
+  }
+
+  function drawMotivCrate59(g, x, y, w, h) {
+    let im = ArtIO.img('hd-scrap-bay');
+    if (ArtIO.ready(im)) {
+      let sx = im.naturalWidth / 640, sy = im.naturalHeight / 400;
+      g.save();
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(im, 238 * sx, 148 * sy, 166 * sx, 128 * sy, x, y, w, h);
+      g.strokeStyle = 'rgba(20,24,28,0.65)'; g.lineWidth = 1.5;
+      g.strokeRect(x, y, w, h);
+      g.restore();
+    } else {
+      A.rect(g, x, y, w, h, '#4a6070');
+      A.text(g, 'MOTIV', x + w / 2, y + h / 2 + 4, '#9ef', 10, 'center');
+    }
+  }
+
+  function drawDorsalBay(g, openFrac, glowAlpha, installedLed) {
+    const bx = 428, by = 152, bw = 66, bh = 18;
+    g.save();
+    if (openFrac > 0.02) {
+      let innerW = bw * openFrac;
+      let ix = 461 - innerW / 2;
+      let ig = g.createLinearGradient(0, by, 0, by + bh);
+      ig.addColorStop(0, '#070a0e');
+      ig.addColorStop(0.55, '#10242c');
+      ig.addColorStop(1, '#1e4a58');
+      g.fillStyle = ig;
+      g.fillRect(ix, by, innerW, bh);
+
+      let gg = g.createRadialGradient(461, by + bh - 2, 2, 461, by + bh - 2, 34);
+      gg.addColorStop(0, 'rgba(90,235,255,' + (0.45 * openFrac + glowAlpha * 0.4) + ')');
+      gg.addColorStop(1, 'rgba(40,140,180,0)');
+      g.fillStyle = gg;
+      g.fillRect(bx - 12, by - 14, bw + 24, bh + 22);
+
+      let slide = 20 * openFrac;
+      g.fillStyle = '#484e52';
+      g.strokeStyle = '#1b1f22'; g.lineWidth = 1.5;
+      g.fillRect(bx - slide, by - 2, bw / 2, bh + 2);
+      g.strokeRect(bx - slide, by - 2, bw / 2, bh + 2);
+      g.fillRect(461 + slide, by - 2, bw / 2, bh + 2);
+      g.strokeRect(461 + slide, by - 2, bw / 2, bh + 2);
+
+      g.strokeStyle = '#7c888e'; g.lineWidth = 1.5;
+      g.strokeRect(ix, by, innerW, bh);
+    } else if (installedLed) {
+      let lg = g.createRadialGradient(461, 156, 1, 461, 156, 7);
+      lg.addColorStop(0, 'rgba(120,255,150,0.95)');
+      lg.addColorStop(0.5, 'rgba(50,220,90,0.45)');
+      lg.addColorStop(1, 'rgba(50,220,90,0)');
+      g.fillStyle = lg;
+      g.beginPath(); g.arc(461, 156, 7, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#b8ffca';
+      g.beginPath(); g.arc(461, 156, 2, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+
+  function updateGrabHudTitle() {
+    let el = document.getElementById('hudRoom');
+    if (el && Game.mode === 'mg' && Game.mg === Grabber) {
+      let cur = GRAB_LOOP[Grabber.roomIdx] || GRAB_LOOP[0];
+      el.textContent = 'Grabber Rail — ' + cur.label;
+    }
+  }
+
+  Grabber.start = function () {
+    this.roomIdx = 0;
+    this.x = 320;
+    this.hold = null;
+    this.claw = 0;
+    this.v = 0;
+    this.cut = null;
+    mgEnter(this, [['l', '◀ LEFT'], ['r', 'RIGHT ▶'], ['c', 'CLAW'], ['x', 'EXIT']]);
+    updateGrabHudTitle();
+    say("You climb into the Grabber cab high above the hold. Drive left or right to loop around the freighter rooms on the overhead rail, and press CLAW to lower into the room below.");
+  };
+
+  Grabber.curRoom = function () {
+    return GRAB_LOOP[this.roomIdx] || GRAB_LOOP[0];
+  };
+
+  Grabber.stop = function () {
+    if (this.cut) return null;
+    return this.curRoom().id;
+  };
+
+  Grabber.update = function (dt) {
+    if (this.cut) {
+      let c = this.cut;
+      c.t += dt;
+      if (c.phase === 'down') {
+        if (c.t >= c.downDur) {
+          c.phase = 'act';
+          c.t = 0;
+          if (c.outcome === 'grab_motivator') {
+            this.hold = 'motivator';
+            F.motivatorTaken = 1;
+            award('motivator', 15);
+            sfx('claw');
+          } else if (c.outcome === 'drop_into_gull') {
+            sfx('claw');
+          } else if (c.outcome === 'return_to_podbay') {
+            this.hold = null;
+            F.motivatorTaken = 0;
+            sfx('claw');
+          } else if (c.outcome === 'wrong_drop') {
+            sfx('claw');
+            say("Dropping the motivator here would bury it forever. Take it to the Gull Pit.");
+          } else {
+            sfx('claw');
+          }
+        }
+      } else if (c.phase === 'act') {
+        if (c.outcome === 'drop_into_gull' && !c.seated && c.t >= c.actDur * 0.62) {
+          c.seated = true;
+          this.hold = null;
+          F.motivatorPlaced = 1;
+          award('claw', 15);
+          sfx('boom');
+          Game.shake = 0.25;
+          Save.auto();
+        }
+        if (c.t >= c.actDur) {
+          c.phase = 'up';
+          c.t = 0;
+        }
+      } else if (c.phase === 'up') {
+        if (c.t >= c.upDur) {
+          let out = c.outcome, rid = c.room.id;
+          this.cut = null;
+          updateGrabHudTitle();
+          if (out === 'grab_motivator') {
+            say("The claw clamps onto the Warp Motivator and hoists it up into the rafters. Somewhere, a union rep weeps.");
+          } else if (out === 'drop_into_gull') {
+            say("The dorsal engine bay opens and the Warp Motivator drops straight into the Rusty Gull. Clunk. Hatch sealed.");
+          } else if (out === 'return_to_podbay') {
+            say("You set the motivator back on the Pod Bay floor. Progress, in reverse.");
+          } else if (out === 'empty_grab') {
+            const remarks = {
+              mallardPit: "The claw taps the Rusty Gull's hull and comes up empty. The ship is already yours.",
+              carcass: "The claw scrapes the giant carved head. Solid stone, zero resale value.",
+              tanker: "The claw clangs against rusted tanker plating and closes on nothing.",
+              scrap: "The claw grabs a heap of twisted junk and drops it. Nothing worth lifting.",
+              podbay: "The Pod Bay floor is empty. You already hoisted the Warp Motivator.",
+              grabber: "The claw snaps shut over the Grabber station deck. Very satisfying, in a hollow way."
+            };
+            say(remarks[rid] || "The claw closes on nothing.");
+          }
+        }
+      }
+      return;
+    }
+
+    let d = (bh('r') ? 1 : 0) - (bh('l') ? 1 : 0) + (Math.abs(Game.joy.x) > 0.3 ? Math.sign(Game.joy.x) : 0);
+    d = clamp(d, -1, 1);
+    this.v = d;
+    this.x += d * 260 * dt;
+    if (this.x > W) {
+      this.roomIdx = (this.roomIdx + 1) % GRAB_LOOP.length;
+      this.x -= W;
+      updateGrabHudTitle();
+    } else if (this.x < 0) {
+      this.roomIdx = (this.roomIdx - 1 + GRAB_LOOP.length) % GRAB_LOOP.length;
+      this.x += W;
+      updateGrabHudTitle();
+    }
+    if (this.claw > 0) this.claw = Math.max(0, this.claw - dt);
+  };
+
+  Grabber.press = function (id) {
+    if (this.cut) return;
+    let cur = this.curRoom();
+    if (id === 'x') {
+      if (this.hold) {
+        say("Drop the Warp Motivator into the Rusty Gull first.");
+        return;
+      }
+      if (!cur.canExit) {
+        say("Drive back to the Grabber Station to climb out of the cab.");
+        return;
+      }
+      mgExit();
+      go('grabber', 120, 340, { silent: true });
+      say("You climb out of the Grabber cab.");
+      return;
+    }
+    if (id !== 'c') return;
+
+    this.v = 0;
+    let outcome = 'empty_grab';
+    if (!this.hold) {
+      if (cur.id === 'podbay' && !F.motivatorTaken) outcome = 'grab_motivator';
+    } else {
+      if (cur.id === 'mallardPit') outcome = 'drop_into_gull';
+      else if (cur.id === 'podbay') outcome = 'return_to_podbay';
+      else outcome = 'wrong_drop';
+    }
+
+    let downDur = outcome === 'drop_into_gull' ? 0.90 : 0.80;
+    let actDur = outcome === 'drop_into_gull' ? 0.95 : (outcome === 'grab_motivator' ? 0.45 : 0.35);
+    let upDur = 0.75;
+    this.cut = {
+      room: cur,
+      phase: 'down',
+      t: 0,
+      downDur,
+      actDur,
+      upDur,
+      outcome,
+      seated: false,
+      x: cur.dropX,
+      y: cur.dropY
+    };
+    sfx('claw');
+  };
+
+  Grabber.tap = function () {};
+
+  Grabber.draw = function (g) {
+    g.save();
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+
+    // ---- Mode B: Floor-scene claw-drop cutaway ----
+    if (this.cut) {
+      let c = this.cut;
+      let rid = c.room.roomId;
+      let plate = Art.plate(rid);
+      if (plate) g.drawImage(plate, 0, 0, W, H);
+
+      if (rid === 'podbay' && (F.motivatorTaken || (c.outcome === 'grab_motivator' && c.phase === 'up'))) {
+        drawPodbayPatch(g);
+      }
+      if (rid === 'mallardPit' && F.ladderAtMallard) {
+        let lad = SPR['p-ladder-lean'];
+        if (ArtIO.ready(lad)) g.drawImage(lad, 299, 216, 46, 116);
+      }
+
+      let topY = -58;
+      let targetY = c.outcome === 'drop_into_gull' ? 92
+                  : c.outcome === 'grab_motivator' ? 146
+                  : c.outcome === 'return_to_podbay' ? 146
+                  : c.outcome === 'wrong_drop' ? 160
+                  : Math.min(265, c.y - 36);
+      let clawY = topY;
+      if (c.phase === 'down') {
+        let p = Math.min(1, c.t / c.downDur);
+        let ease = 1 - Math.pow(1 - p, 2);
+        clawY = topY + (targetY - topY) * ease;
+      } else if (c.phase === 'act') {
+        clawY = targetY;
+      } else {
+        let p = Math.min(1, c.t / c.upDur);
+        let ease = p * p;
+        clawY = targetY + (topY - targetY) * ease;
+      }
+
+      if (rid === 'mallardPit') {
+        if (c.outcome === 'drop_into_gull') {
+          let openFrac = 0;
+          let glowAlpha = 0;
+          if (c.phase === 'down') {
+            openFrac = Math.min(1, Math.max(0, (c.t / c.downDur - 0.35) / 0.55));
+          } else if (c.phase === 'act') {
+            let p = Math.min(1, c.t / c.actDur);
+            if (p < 0.72) {
+              openFrac = 1;
+              glowAlpha = p > 0.55 ? (1 - (p - 0.55) / 0.17) : 0.3;
+            } else {
+              openFrac = Math.max(0, 1 - (p - 0.72) / 0.28);
+            }
+          } else {
+            openFrac = 0;
+          }
+          drawDorsalBay(g, openFrac, glowAlpha, c.seated && openFrac <= 0.02);
+        } else if (F.motivatorPlaced) {
+          drawDorsalBay(g, 0, 0, true);
+        }
+      }
+
+      // Steel cable descending from top of frame
+      g.strokeStyle = '#252a2e'; g.lineWidth = 6;
+      g.beginPath(); g.moveTo(c.x, 0); g.lineTo(c.x, clawY + 14); g.stroke();
+      g.strokeStyle = '#9aa8a0'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(c.x, 0); g.lineTo(c.x, clawY + 14); g.stroke();
+
+      let showCrateInClaw =
+        (c.outcome === 'grab_motivator' && c.phase === 'up') ||
+        (c.outcome === 'return_to_podbay' && c.phase === 'down') ||
+        (c.outcome === 'wrong_drop') ||
+        (c.outcome === 'drop_into_gull' && c.phase === 'down');
+
+      if (showCrateInClaw) {
+        let cw = c.outcome === 'grab_motivator' ? 92 : 56;
+        let ch = c.outcome === 'grab_motivator' ? 70 : 42;
+        drawMotivCrate59(g, c.x - cw / 2, clawY + 26, cw, ch);
+      } else if (c.outcome === 'drop_into_gull' && c.phase === 'act') {
+        let p = Math.min(1, c.t / c.actDur);
+        if (p < 0.65) {
+          let dp = Math.min(1, p / 0.60);
+          let dropEase = dp * dp;
+          let crateY = (clawY + 26) + dropEase * 68;
+          g.save();
+          g.beginPath();
+          g.rect(410, 0, 104, 168);
+          g.clip();
+          drawMotivCrate59(g, c.x - 28, crateY, 56, 42);
+          g.restore();
+        }
+        if (p >= 0.56 && p <= 0.85) {
+          let sp = (p - 0.56) / 0.29;
+          for (let i = 0; i < 8; i++) {
+            let ang = -Math.PI + (i / 7) * Math.PI;
+            let dist = 10 + sp * 34;
+            let sx2 = 461 + Math.cos(ang) * dist;
+            let sy2 = 160 + Math.sin(ang) * dist * 0.7;
+            g.fillStyle = i % 2 === 0 ? 'rgba(255,235,140,' + (1 - sp) + ')' : 'rgba(110,245,255,' + (1 - sp) + ')';
+            g.beginPath(); g.arc(sx2, sy2, 2.5 * (1 - sp * 0.5), 0, Math.PI * 2); g.fill();
+          }
+        }
+      }
+
+      let claw = SPR['grab-claw'];
+      if (ArtIO.ready(claw)) {
+        let ch = 64, cw = ch * claw.naturalWidth / claw.naturalHeight;
+        g.drawImage(claw, c.x - cw / 2, clawY - 8, cw, ch);
+      }
+
+      if (c.phase === 'act' && c.outcome !== 'drop_into_gull' && c.t < 0.25) {
+        let a = 1 - c.t / 0.25;
+        g.fillStyle = 'rgba(255,230,140,' + a + ')';
+        g.beginPath(); g.arc(c.x, clawY + 42, 12 * a, 0, Math.PI * 2); g.fill();
+      }
+
+      g.fillStyle = 'rgba(8,12,16,0.78)';
+      g.fillRect(175, 8, 290, 26);
+      g.strokeStyle = 'rgba(110,220,255,0.45)'; g.lineWidth = 1;
+      g.strokeRect(175, 8, 290, 26);
+      A.text(g, c.room.label.toUpperCase() + ' — CLAW DROP', 320, 26, '#9ef', 13, 'center');
+
+      g.restore();
+      return;
+    }
+
+    // ---- Mode A: High overhead rail view looping across actual freighter rooms ----
+    let cur = this.curRoom();
+    updateGrabHudTitle();
+    let plate = Art.plate(cur.roomId);
+    if (plate) g.drawImage(plate, 0, 0, W, H);
+    if (cur.roomId === 'podbay' && (F.motivatorTaken || this.hold === 'motivator')) {
+      drawPodbayPatch(g);
+    }
+    if (cur.roomId === 'mallardPit') {
+      if (F.motivatorPlaced) drawDorsalBay(g, 0, 0, true);
+      if (F.ladderAtMallard) {
+        let lad = SPR['p-ladder-lean'];
+        if (ArtIO.ready(lad)) g.drawImage(lad, 299, 216, 46, 116);
+      }
+    }
+
+    let ov = g.createLinearGradient(0, 0, 0, H);
+    ov.addColorStop(0, 'rgba(6,10,14,0.68)');
+    ov.addColorStop(0.28, 'rgba(8,12,16,0.22)');
+    ov.addColorStop(1, 'rgba(6,10,14,0.34)');
+    g.fillStyle = ov;
+    g.fillRect(0, 0, W, H);
+
+    g.fillStyle = '#262b28';
+    for (let sx = 64; sx < W; sx += 128) {
+      g.fillRect(sx - 4, 0, 8, 56);
+      g.fillStyle = '#48504a';
+      g.fillRect(sx - 2, 0, 2, 56);
+      g.fillStyle = '#262b28';
+    }
+    let rg = g.createLinearGradient(0, 52, 0, 68);
+    rg.addColorStop(0, '#7c867e');
+    rg.addColorStop(0.35, '#464e48');
+    rg.addColorStop(0.75, '#252a26');
+    rg.addColorStop(1, '#121614');
+    g.fillStyle = rg;
+    g.fillRect(0, 52, W, 16);
+    g.fillStyle = '#9aa69c';
+    g.fillRect(0, 52, W, 2);
+    g.fillStyle = '#181c1a';
+    for (let rx = 16; rx < W; rx += 32) {
+      g.fillRect(rx, 58, 3, 3);
+    }
+
+    let prevR = GRAB_LOOP[(this.roomIdx - 1 + GRAB_LOOP.length) % GRAB_LOOP.length];
+    let nextR = GRAB_LOOP[(this.roomIdx + 1) % GRAB_LOOP.length];
+    g.fillStyle = 'rgba(8,12,16,0.62)';
+    g.fillRect(6, 74, 114, 20);
+    g.fillRect(W - 120, 74, 114, 20);
+    A.text(g, '◀ ' + prevR.label, 12, 88, '#9ec8b8', 11, 'left');
+    A.text(g, nextR.label + ' ▶', W - 12, 88, '#9ec8b8', 11, 'right');
+
+    let cy = 128;
+    g.strokeStyle = '#9aa8a0'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(this.x, 96); g.lineTo(this.x, cy + 6); g.stroke();
+    let claw = SPR['grab-claw'];
+    if (ArtIO.ready(claw)) {
+      let ch = 46, cw = ch * claw.naturalWidth / claw.naturalHeight;
+      g.drawImage(claw, this.x - cw / 2, cy - 6, cw, ch);
+    }
+    if (this.hold === 'motivator') {
+      drawMotivCrate59(g, this.x - 26, cy + 24, 52, 40);
+    }
+
+    let cab = SPR['grab-cab'];
+    if (ArtIO.ready(cab)) {
+      let bh = 74, bw = bh * cab.naturalWidth / cab.naturalHeight;
+      g.drawImage(cab, this.x - bw / 2, 42, bw, bh);
+    }
+    let rog = SPR['rog-grabber'];
+    if (ArtIO.ready(rog)) {
+      let rh = 44, rw = rh * rog.naturalWidth / rog.naturalHeight;
+      g.drawImage(rog, this.x - rw / 2 - 2, 54, rw, rh);
+    }
+
+    let statusTxt = this.hold
+      ? (cur.id === 'mallardPit' ? 'PRESS CLAW TO DROP INTO GULL' : 'CARRYING MOTIVATOR')
+      : (cur.canExit ? 'EXIT READY • CLAW READY' : (cur.id === 'podbay' && !F.motivatorTaken ? 'MOTIVATOR BELOW • PRESS CLAW' : 'CLAW READY'));
+    g.fillStyle = 'rgba(8,12,16,0.82)';
+    g.fillRect(110, 6, 420, 26);
+    g.strokeStyle = (this.hold && cur.id === 'mallardPit') || (!this.hold && cur.id === 'podbay' && !F.motivatorTaken)
+      ? 'rgba(100,255,140,0.65)' : 'rgba(150,200,190,0.38)';
+    g.lineWidth = 1;
+    g.strokeRect(110, 6, 420, 26);
+    A.text(g, cur.label.toUpperCase() + '  •  ' + statusTxt, 320, 23, '#c8f8dc', 12, 'center');
+
+    g.restore();
+  };
+
+  // ---- Fix 2b: Remove exterior motivator crate from Rusty Gull in mallardPit ----
+  Rooms.mallardPit.draw = function (g) {
+    if (F.motivatorPlaced) {
+      drawDorsalBay(g, 0, 0, true);
+    }
+    if (F.ladderAtMallard) {
+      let lad = SPR['p-ladder-lean'];
+      if (ArtIO.ready(lad)) {
+        g.save();
+        g.fillStyle = 'rgba(0,0,0,0.35)';
+        g.beginPath(); g.ellipse(322, 331, 22, 4, 0, 0, Math.PI * 2); g.fill();
+        g.translate(322, 332); g.rotate(-0.12);
+        g.drawImage(lad, -23, -116, 46, 116);
+        g.restore();
+      }
+    }
+  };
+
+  // ---- Fix 3 & 5 & 6: Gull Reactor/Wire UX, Open-by-default & Closable Floor Hatch, Fixed Pilot Seat Orientation (no duplicate seat!) ----
+  Rooms.mallardPit.look = () =>
+    "The Rusty Gull. " +
+    (F.motivatorPlaced
+      ? "The Warp Motivator is seated inside its dorsal engine bay. "
+      : "Its dorsal engine bay is empty; lower the Warp Motivator into it with the Grabber. ") +
+    (!F.reactorIn || !F.wired
+      ? "The reactor and wire install inside the cockpit in the open floor reactor bay. "
+      : "Power core and wiring are installed inside. ") +
+    (F.ladderAtMallard ? "Your ladder leans on the hull." : "The hatch is too high to reach without a ladder.");
+
+  const _prevMallardAct = Rooms.mallardPit.act;
+  Rooms.mallardPit.act = function (v, a, b, ia, ib) {
+    if ((ia === 'reactor' || ia === 'wire') && (!b || b === 'mallard' || b === 'hatch' || b === 'mladder')) {
+      say(F.ladderAtMallard
+        ? "The reactor and wire go inside the cockpit, in the open floor reactor bay. Climb your ladder into the cockpit to install them."
+        : "The reactor and wire go inside the cockpit, in the open floor reactor bay. Lean your ladder on the Rusty Gull to climb inside.");
+      return true;
+    }
+    return _prevMallardAct ? _prevMallardAct.call(this, v, a, b, ia, ib) : false;
+  };
+
+  Rooms.cockpit.text = () => {
+    if (F.blasted) return "The Rusty Gull cockpit. The star map glows. " + (S.planet === 'space' ? "You are drifting in open space." : "");
+    let missing = [];
+    if (!F.reactorIn) missing.push('reactor');
+    if (!F.wired) missing.push('wire');
+    if (!F.motivatorPlaced) missing.push('motivator');
+    return "The Rusty Gull cockpit. " +
+      (missing.length
+        ? "Still needed: " + missing.join(', ') + ". " + (!F.reactorIn || !F.wired ? "The floor reactor bay hatch is " + (F.tileClosed ? "closed." : "open by your feet — Use Reactor and Use Wire directly on it.") : "Sit in the pilot seat when ready.")
+        : "All parts installed! Sit in the pilot seat, turn on the engine, raise the rear shield, and fire the gun.");
+  };
+
+  {
+    let th = Rooms.cockpit.hot.find(h => h.id === 'tile');
+    if (th) {
+      th.n = 'Reactor bay (floor hatch)';
+      th.x = 294; th.y = 272; th.w = 186; th.h = 126;
+      th.look = () => {
+        if (F.tileClosed) return "The metal floor hatch is closed flush over the reactor bay. Open it to inspect inside, or Use Reactor/Wire directly on it.";
+        if (F.reactorIn && F.wired) return "The open floor reactor bay: reactor installed and wired up. Power is online. You can Close the hatch now if you like.";
+        if (F.reactorIn) return "The reactor sits glowing inside the open floor bay, waiting for a wire. Use Wire on the Reactor bay.";
+        return "An open floor reactor bay with an empty power-core socket. Use Reactor directly on it, then Use Wire.";
+      };
+    }
+    let eh = Rooms.cockpit.hot.find(h => h.id === 'engine');
+    if (eh) {
+      eh.look = () => {
+        if (F.engineOn) return "The engine is running.";
+        let need = [];
+        if (!F.reactorIn) need.push("reactor (in floor bay)");
+        if (!F.wired) need.push("wire (in floor bay)");
+        if (!F.motivatorPlaced) need.push("warp motivator (drop into top bay with Grabber)");
+        return "The engine switch. " + (need.length ? "Needs: " + need.join(', ') + "." : "Ready to switch on once you sit in the pilot seat.");
+      };
+    }
+  }
+
+  // Unified BUILD 5.9 cockpit renderer:
+  // - Floor hatch is OPEN by default (matching painted gen-cockpit art) and shows reactor + wire inside!
+  // - When CLOSED (F.tileClosed), paints out the propped-up lid and draws a flush metal floor hatch cover!
+  // - When SEATED (F.seated), flips Roger to face RIGHT (toward console/windscreen) and crops out the duplicate chair backrest baked into spr-rog-sit-pilot!
+  Rooms.cockpit.draw = function (g, t) {
+    if (S.planet === 'freighter' && !F.blasted) {
+      let sg = g.createLinearGradient(0, 38, 0, 58);
+      sg.addColorStop(0, 'rgba(46,38,30,0.88)'); sg.addColorStop(1, 'rgba(46,38,30,0)');
+      g.fillStyle = sg; g.fillRect(245, 38, 325, 20);
+      A.text(g, 'FREIGHTER BAY WALL AHEAD', 410, 54, 'rgba(255,205,130,0.75)', 11, 'center');
+    }
+    if (F.engineOn) A.circ(g, 578, 246, 5, Game.t % 1 < 0.5 ? '#4f6' : '#1b3');
+    A.text(g, 'F', 486, 214, S.shield === 'front' ? '#4df' : 'rgba(180,200,220,.45)', 12, 'center');
+    A.text(g, 'R', 524, 214, S.shield === 'rear' ? '#4df' : 'rgba(180,200,220,.45)', 12, 'center');
+    A.text(g, 'DIAG', 366, 198, '#5ff0a8', 11, 'center');
+    A.text(g, 'MAP', 456, 206, '#9cf', 11, 'center');
+
+    if (F.tileClosed) {
+      // Closed floor hatch: hide the propped-up lid behind the bay and draw a flush perspective metal floor hatch cover
+      g.save();
+      // Seamlessly cover the propped-up upright lid (x:350..480, y:266..352) using painted dark floor pixels from gen-cockpit
+      let cpImg = ArtIO.img('gen-cockpit');
+      if (ArtIO.ready(cpImg)) {
+        let sx = cpImg.naturalWidth / 640, sy = cpImg.naturalHeight / 400;
+        g.save();
+        g.beginPath();
+        g.moveTo(346, 330); g.lineTo(360, 266); g.lineTo(472, 280); g.lineTo(484, 354);
+        g.closePath();
+        g.clip();
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        g.drawImage(cpImg, 476 * sx, 266 * sy, 92 * sx, 90 * sy, 346, 266, 140, 90);
+        g.restore();
+      }
+
+      // Flush perspective metal floor hatch cover over the open pit: (294,358) -> (362,324) -> (478,348) -> (416,399)
+      let hg = g.createLinearGradient(296, 324, 474, 398);
+      hg.addColorStop(0, '#3a352f');
+      hg.addColorStop(0.45, '#2b2723');
+      hg.addColorStop(1, '#1d1a18');
+      g.fillStyle = hg;
+      g.beginPath();
+      g.moveTo(294, 358); g.lineTo(362, 324); g.lineTo(478, 348); g.lineTo(416, 399);
+      g.closePath();
+      g.fill();
+
+      // Recessed inner bevel & rivets
+      g.strokeStyle = '#100e0d'; g.lineWidth = 2.5; g.stroke();
+      g.strokeStyle = '#5e554a'; g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(304, 358); g.lineTo(364, 329); g.lineTo(468, 350); g.lineTo(414, 393);
+      g.closePath();
+      g.stroke();
+
+      // Center latch handle
+      g.strokeStyle = '#7c7060'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(372, 354); g.lineTo(404, 361); g.stroke();
+      // Corner bolts
+      [[312, 357], [364, 334], [458, 352], [412, 386]].forEach(([bx, by]) => {
+        g.fillStyle = '#6c6256';
+        g.beginPath(); g.arc(bx, by, 2.2, 0, Math.PI * 2); g.fill();
+      });
+      // Subtle green power LED on closed hatch if reactor + wire are installed inside
+      if (F.reactorIn && F.wired) {
+        g.fillStyle = '#5fff88';
+        g.beginPath(); g.arc(432, 354, 2.5, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+    } else {
+      // Open floor bay (default, matching painted cockpit plate!)
+      g.save();
+      if (F.reactorIn) {
+        // Glowing green reactor seated inside the open floor bay at (388, 368)
+        let pulse = 0.45 + 0.2 * Math.sin(t * 3.5);
+        let rg = g.createRadialGradient(388, 360, 4, 388, 360, 34);
+        rg.addColorStop(0, 'rgba(150,255,165,' + (pulse + 0.25) + ')');
+        rg.addColorStop(0.55, 'rgba(60,220,100,' + (pulse * 0.6) + ')');
+        rg.addColorStop(1, 'rgba(40,180,80,0)');
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(388, 360, 34, 0, Math.PI * 2); g.fill();
+
+        let pr = SPR['p-reactor'];
+        if (ArtIO.ready(pr)) {
+          g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+          g.drawImage(pr, 369, 340, 38, 40);
+        } else {
+          A.circ(g, 388, 360, 12, '#6f7');
+        }
+      }
+      if (F.wired) {
+        // Yellow power wire connecting reactor inside the open bay to the console terminals
+        g.strokeStyle = '#3a2a08'; g.lineWidth = 5; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(334, 354); g.quadraticCurveTo(362, 374, 386, 362); g.quadraticCurveTo(416, 352, 444, 364); g.stroke();
+        g.strokeStyle = '#f2c438'; g.lineWidth = 2.6;
+        g.beginPath(); g.moveTo(334, 354); g.quadraticCurveTo(362, 374, 386, 362); g.quadraticCurveTo(416, 352, 444, 364); g.stroke();
+        // Metallic terminals
+        g.fillStyle = '#c8d0d4';
+        g.beginPath(); g.arc(334, 354, 3, 0, Math.PI * 2); g.arc(444, 364, 3, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+    }
+
+    // Seated Roger in the existing painted pilot seat (facing RIGHT toward console/windscreen, duplicate chair backrest cropped out!)
+    if (F.seated && Game.mode !== 'death') {
+      let im = SPR['rog-sit-pilot'];
+      if (ArtIO.ready(im)) {
+        g.save();
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        // Crop off the rightmost 24% of spr-rog-sit-pilot (where the duplicate grey chair backrest was painted)
+        let cropFrac = 0.71;
+        let sw = Math.floor(im.naturalWidth * cropFrac);
+        let sh = im.naturalHeight;
+        let dh = 164;
+        let dw = dh * (sw / sh);
+        // Flip horizontally around seat center x=238 so Roger faces RIGHT toward the cockpit console & windscreen!
+        g.translate(238, 305);
+        g.scale(-1, 1);
+        g.drawImage(im, 0, 0, sw, sh, -dw / 2, -dh, dw, dh);
+        g.restore();
+
+        // Optional flight hat if worn while seated
+        if (S.worn.hat && SPR['hat-side'] && ArtIO.ready(SPR['hat-side'])) {
+          let him = SPR['hat-side'];
+          let hw = 44, hh = hw * him.naturalHeight / him.naturalWidth;
+          g.save();
+          g.imageSmoothingEnabled = true;
+          g.drawImage(him, 212, 134, hw, hh);
+          g.restore();
+        }
+      }
+    }
+  };
+
+  // Floor hatch & Reactor/Wire interaction in cockpit:
+  // - No longer requires opening before installing reactor or wire!
+  // - Supports Close & Open at any time with matching visuals!
+  const _prevCockpitAct = Rooms.cockpit.act;
+  Rooms.cockpit.act = function (v, a, b, ia, ib) {
+    if (a === 'tile' && v === 'open') {
+      if (!F.tileClosed) {
+        say("The floor reactor bay hatch is already open.");
+      } else {
+        F.tileClosed = 0; F.tileOpen = 1; sfx('door');
+        say("You lift open the floor hatch, revealing the reactor bay.");
+      }
+      return true;
+    }
+    if (a === 'tile' && v === 'close') {
+      if (F.tileClosed) {
+        say("The floor hatch is already closed.");
+      } else {
+        F.tileClosed = 1; F.tileOpen = 0; sfx('door');
+        say(F.reactorIn && F.wired
+          ? "You swing the metal floor hatch shut flush over the wired reactor."
+          : "You swing the metal floor hatch shut. You can open it again or install parts anytime.");
+      }
+      return true;
+    }
+    if (ia === 'reactor' && (!b || b === 'tile' || b === 'engine' || b === 'seat' || b === 'diag' || b === 'room')) {
+      if (F.reactorIn) { say("The reactor is already installed in the floor bay."); return true; }
+      let wasClosed = !!F.tileClosed;
+      F.tileClosed = 0; F.tileOpen = 1;
+      lose('reactor');
+      F.reactorIn = 1;
+      award('reactorIn', 5);
+      sfx('door');
+      say((wasClosed ? "You flip open the floor hatch and drop the reactor into its socket. " : "You drop the reactor straight into the open floor bay socket. ") +
+          "It clicks home. Nothing explodes. Now connect a wire to the Reactor bay.");
+      return true;
+    }
+    if (ia === 'wire' && (!b || b === 'tile' || b === 'engine' || b === 'diag' || b === 'room')) {
+      if (F.wired) { say("The reactor is already wired up."); return true; }
+      if (!F.reactorIn) { say("Install the reactor into the floor bay socket first, then connect the wire."); return true; }
+      F.tileClosed = 0; F.tileOpen = 1;
+      lose('wire');
+      F.wired = 1;
+      sfx('zap');
+      say("You connect the wire to the reactor inside the floor bay. Console lights blink on. " +
+          (F.motivatorPlaced ? "All systems ready — sit in the pilot seat and start the engine!" : "Power is online; now the Gull just needs a Warp Motivator dropped into its dorsal bay."));
+      return true;
+    }
+    return _prevCockpitAct ? _prevCockpitAct.call(this, v, a, b, ia, ib) : false;
+  };
+
+  // ---- Fix 4: Foreground weathered-iron handrails on rail, rail2, rail3 (drawn AFTER Roger via R.occ!) ----
+  function drawIronHandrailSegment(g, x0, yDeck0, h0, x1, yDeck1, h1, posts, thick0, thick1) {
+    g.save();
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const deckY = t => lerp(yDeck0, yDeck1, t);
+    const railH = t => lerp(h0, h1, t);
+    const topY = t => deckY(t) - railH(t);
+    const midY = t => deckY(t) - railH(t) * 0.52;
+
+    for (let i = 0; i <= posts; i++) {
+      let t = i / posts;
+      let px = lerp(x0, x1, t);
+      let dy = deckY(t);
+      let ty = topY(t);
+      let pw = lerp(thick0, thick1, t);
+
+      g.strokeStyle = '#17120e';
+      g.lineWidth = pw + 2.2;
+      g.beginPath(); g.moveTo(px, dy + 2); g.lineTo(px, ty); g.stroke();
+
+      g.strokeStyle = '#58422f';
+      g.lineWidth = pw;
+      g.beginPath(); g.moveTo(px, dy + 1); g.lineTo(px, ty); g.stroke();
+
+      g.strokeStyle = '#8a6b4e';
+      g.lineWidth = Math.max(0.8, pw * 0.32);
+      g.beginPath(); g.moveTo(px - pw * 0.2, dy); g.lineTo(px - pw * 0.2, ty); g.stroke();
+    }
+
+    function drawBar(yFn, scaleW) {
+      const steps = 16;
+      for (let i = 0; i < steps; i++) {
+        let t0 = i / steps, t1 = (i + 1) / steps;
+        let ax = lerp(x0, x1, t0), bx = lerp(x0, x1, t1);
+        let ay = yFn(t0), by = yFn(t1);
+        let w = lerp(thick0, thick1, (t0 + t1) * 0.5) * scaleW;
+
+        g.strokeStyle = '#16110d';
+        g.lineWidth = w + 2.4;
+        g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+
+        g.strokeStyle = '#624833';
+        g.lineWidth = w;
+        g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+
+        g.strokeStyle = '#997756';
+        g.lineWidth = Math.max(0.8, w * 0.32);
+        g.beginPath(); g.moveTo(ax, ay - w * 0.25); g.lineTo(bx, by - w * 0.25); g.stroke();
+      }
+    }
+
+    drawBar(deckY, 1.05);
+    drawBar(midY, 0.72);
+    drawBar(topY, 1.15);
+
+    g.restore();
+  }
+
+  Rooms.rail.occ = function (g) {
+    drawIronHandrailSegment(g, 0, 82, 16, 240, 154, 28, 6, 1.5, 2.6);
+    drawIronHandrailSegment(g, 240, 154, 28, 640, 304, 48, 8, 2.6, 4.4);
+  };
+
+  Rooms.rail2.occ = function (g) {
+    drawIronHandrailSegment(g, 0, 304, 48, 400, 154, 28, 8, 4.4, 2.6);
+    drawIronHandrailSegment(g, 400, 154, 28, 640, 82, 16, 6, 2.6, 1.5);
+  };
+
+  Rooms.rail3.occ = function (g) {
+    drawIronHandrailSegment(g, 0, 266, 36, 312, 206, 24, 7, 3.6, 2.4);
+    drawIronHandrailSegment(g, 312, 206, 24, 640, 266, 36, 7, 2.4, 3.6);
+  };
+})();
+
 window.__selfTest = function () {
   const res = [], T = TUNING, ok = (name, cond, info) => res.push({ name, pass: !!cond, info: info == null ? '' : String(info) });
   const prevSay = TTS.say; TTS.say = () => {};
@@ -4847,9 +5647,9 @@ window.__selfTest = function () {
   const exitCond = (room, to) => { let e = Rooms[room].exits.find(x => x.to === to); return e ? (e.cond ? e.cond() : true) : 'no exit'; };
   try {
     // 1. build stamp + save rules
-    ok('BUILD 5.8 stamp constant', T.BUILD === 'BUILD 5.8', T.BUILD);
-    ok('BUILD 5.8 in <title>', document.title.includes(T.BUILD), document.title);
-    ok('BUILD 5.8 in HUD', (document.getElementById('hudStamp') || {}).textContent === T.BUILD);
+    ok('BUILD 5.9 stamp constant', T.BUILD === 'BUILD 5.9', T.BUILD);
+    ok('BUILD 5.9 in <title>', document.title.includes(T.BUILD), document.title);
+    ok('BUILD 5.9 in HUD', (document.getElementById('hudStamp') || {}).textContent === T.BUILD);
     ok('save key sq3_v6 / v6', T.SAVE_KEY === 'sq3_v6' && T.SAVE_VERSION === 6);
     ok('sq3_v5 & sq3_v4 saves rejected', !Save.valid({ v: 5, s: { room: 'podbay' } }) && !Save.valid({ v: 4, s: { room: 'podbay' } }) && !Save.valid({ bad: true }));
 
