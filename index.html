@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
-<title>Space Quest III Remake - BUILD 5.9</title>
+<title>Space Quest III Remake - BUILD 5.10</title>
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courier New",Courier,monospace;overflow:hidden;touch-action:manipulation}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;--fs:20px}
@@ -84,7 +84,7 @@ html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courie
 </style></head>
 <body>
 <div id="app">
- <div id="hud"><span id="hudStamp">BUILD 5.9</span><span id="hudRoom"></span><span id="hudCash">0 bz</span><span id="hudScore">0</span><button id="mapBtn" class="btn">MAP</button><button id="menuBtn" class="btn">MENU</button></div>
+ <div id="hud"><span id="hudStamp">BUILD 5.10</span><span id="hudRoom"></span><span id="hudCash">0 bz</span><span id="hudScore">0</span><button id="mapBtn" class="btn">MAP</button><button id="menuBtn" class="btn">MENU</button></div>
  <div id="main">
   <div id="left">
    <div id="stage"><canvas id="cv" width="640" height="400"></canvas><div id="banner"></div><div id="mgpanel"></div></div>
@@ -101,7 +101,7 @@ html,body{margin:0;height:100%;background:#0b0b12;color:#eee;font-family:"Courie
 <script>'use strict';
 // ===== TUNING: every timer, fight tick and verified number lives here (spec 18.7) =====
 const TUNING = {
-  BUILD: 'BUILD 5.9', SAVE_KEY: 'sq3_v6', SAVE_VERSION: 6,
+  BUILD: 'BUILD 5.10', SAVE_KEY: 'sq3_v6', SAVE_VERSION: 6,
   WALK_SPEED: 130,            // logical px per second
   JOY_DEADZONE: 0.20,         // spec 5.1
   TTS_RATE: 0.98, TTS_PITCH: 1.0, TTS_MAX_CHARS: 220, TTS_MAX_STACK: 2,
@@ -585,7 +585,7 @@ const Art = {
   }
 };
 
-// ===== BUILD 5.9 art layer: embedded painted plates + sprites (Finish Spec v5.1) =====
+// ===== BUILD 5.10 art layer: embedded painted plates + sprites (Finish Spec v5.1) =====
 const PLATES = {
   // Act 0: Cockpit
   cockpit:       { src: 'gen-cockpit', c: [0, 0, 1], kind: 'direct' },
@@ -813,7 +813,7 @@ function actFx(g, R, t) {
   }
 }
 
-// ===== BUILD 5.9 character & vignette painters (Sections 3.3, 3.5, 10, 11, 12) =====
+// ===== BUILD 5.10 character & vignette painters (Sections 3.3, 3.5, 10, 11, 12) =====
 const _janProc = Art.janitor.bind(Art), _npcProc = Art.npc.bind(Art);
 
 function playPose(kind, dur = 0.45, onDone = null) {
@@ -1056,7 +1056,7 @@ function hot(id) { return cur().hot.find(h => h.id === id && (!h.show || h.show(
 function near(id, d = 110) { let h = hot(id); if (!h) return false; let cx = h.x + h.w / 2, cy = Math.min(h.y + h.h, cur().walk.y1); return Math.abs(S.x - cx) < d + h.w / 2 && Math.abs(S.y - cy) < d; }
 function needNear(id, d) { if (near(id, d)) return true; say(pick(['Get closer first. Your arms are average length.', 'Walk over there first. Telekinesis is not on your resume.', 'You need to be next to it. Go on, it will not bite. Probably.'])); return false; }
 
-// ---- BUILD 5.9: walkable floor polygons, solid obstacles & smooth sliding ----
+// ---- BUILD 5.10: walkable floor polygons, solid obstacles & smooth sliding ----
 function ptInPoly(px, py, poly) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -1311,7 +1311,7 @@ function render(g) {
   g.save(); if (Game.shake > 0) g.translate(rnd(-3, 3), rnd(-2, 2));
   g.drawImage(Art.plate(S.room), 0, 0);
   if (R.draw) R.draw(g, Game.t);
-  // BUILD 5.9: dashed proximity outline around nearby hotspots removed (it drew a dashed box around Roger)
+  // BUILD 5.10: dashed proximity outline around nearby hotspots removed (it drew a dashed box around Roger)
   let sc = R.scale ? R.scale(S.y) : roomScale(S.room, S.y);
   let actors = Game.mode === 'death' ? [] : [{ y: S.y, d: () => { Art.shadow(g, S.x, S.y, 14 * sc); if (!R.hideJan) Art.janitor(g, S.x, S.y, S.facing, Game.moving ? Game.frame : 0, sc, { still: !Game.moving, hat: S.worn.hat, invis: S.worn.beltOn, suit: S.worn.coveralls ? '#c8a860' : null, suitD: S.worn.coveralls ? '#9a7f40' : null }); } }];
   if (Game.arn) actors.push({ y: Game.arn.y, d: () => Art.npc(g, 'arnoid', Game.arn.x, Game.arn.y, Game.t, Game.arn.f) });
@@ -1327,7 +1327,7 @@ function render(g) {
 function beat(sec, fn) { Game.beat = { t: sec, fn }; }
 
 
-// ===== BUILD 5.9 background music (Finish Spec v5.1 section 14) =====
+// ===== BUILD 5.10 background music (Finish Spec v5.1 section 14) =====
 // All music is generated live with the Web Audio API (oscillators + filtered noise), like the sound effects.
 // Every tune below is original, written for this remake. No audio files, no network.
 const MUS_KEY = 'sq3_v5_mute_music';
@@ -2057,7 +2057,7 @@ const Ride = {
   start() { Game.ride = { t: 0 }; cur().hideJan = true; cur().frozen = true; say('You hop onto the moving conveyor belt. Up you go. Jump off at the top, before the teeth.'); UI.mgButtons([['jump', 'JUMP OFF']]); Game.mg = null; },
   tick(dt) {
     let r = Game.ride; if (!r) return; r.t += dt;
-    if (Game.btn.jump) { Game.btn.jump = false; this.end(); if (r.t < 3.5) { say('Too early. You are not at the top yet.'); die('railfall'); return; } award('conveyor', 5); go('rail', 95, 94); return; }
+    if (Game.btn.jump) { Game.btn.jump = false; this.end(); if (r.t < 3.5) { say('Too early. You are not at the top yet.'); die('railfall'); return; } award('conveyor', 5); go('rail', 196, 140); return; }
     if (r.t > 6) { this.end(); die('shredder'); }
   },
   end() { Game.ride = null; Rooms.conveyor.hideJan = false; Rooms.conveyor.frozen = false; UI.mgButtons(null); },
@@ -3157,7 +3157,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 }
 
 
-// ===== BUILD 5.9 rooms, hotspots, fixes & painted mini-games (Finish Spec v5.1) =====
+// ===== BUILD 5.10 rooms, hotspots, fixes & painted mini-games (Finish Spec v5.1) =====
 (function () {
   // Helper: clone a clean background patch from a loaded plate image onto the canvas
   function platePatch(g, srcKey, sx, sy, sw, sh, dx, dy, dw, dh, alpha = 1) {
@@ -4020,7 +4020,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 })();
 
 
-// ===== BUILD 5.9 review fixes: replace flat-shape overlays with painted sprites (gameplay/hotspots/timing untouched) =====
+// ===== BUILD 5.10 review fixes: replace flat-shape overlays with painted sprites (gameplay/hotspots/timing untouched) =====
 (function () {
   // Draw a painted prop sprite. Anchor: 'c' centre, 'b' bottom-centre, 't' top-centre, 'tl' top-left.
   function P(g, name, x, y, w, h, anchor, rot, alpha) {
@@ -4295,7 +4295,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 })();
 
 
-// ===== BUILD 5.9: room connectivity audit, walkable floor polygons, obstacles, Gull pit fix & Overall Map =====
+// ===== BUILD 5.10: room connectivity audit, walkable floor polygons, obstacles, Gull pit fix & Overall Map =====
 (function () {
   const exT = (to, at, cond) => ({ x0: 250, x1: 390, y0: 296, y1: 306, to, at, cond });
   const exB = (to, at, cond) => ({ x0: 250, x1: 390, y0: 376, y1: 400, to, at, cond });
@@ -4839,7 +4839,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
 
 // ---- window.__selfTest(): comprehensive headless checks for spec v5.0 section 21 + Finish Spec v5.1 ----
 
-// ===== BUILD 5.9: Overhead Grabber rail loop, floor claw-drop cutaways, Gull bay drop, Reactor/Wire & Floor Hatch, Pilot Seat fix, Walkway foreground handrails =====
+// ===== BUILD 5.10: Overhead Grabber rail loop, floor claw-drop cutaways, Gull bay drop, Reactor/Wire & Floor Hatch, Pilot Seat fix, Walkway foreground handrails =====
 (function () {
   const GRAB_LOOP = [
     { id: 'grabber',    roomId: 'grabber',    label: 'Grabber Station', canExit: true,  dropX: 320, dropY: 315 },
@@ -5273,7 +5273,11 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
       g.drawImage(claw, this.x - cw / 2, cy - 6, cw, ch);
     }
     if (this.hold === 'motivator') {
-      drawMotivCrate59(g, this.x - 26, cy + 24, 52, 40);
+      let im = ArtIO.img('hd-scrap-bay');
+      if (ArtIO.ready(im)) {
+        let sx = im.naturalWidth / 640, sy = im.naturalHeight / 400;
+        g.drawImage(im, 238 * sx, 148 * sy, 166 * sx, 128 * sy, this.x - 26, cy + 24, 52, 40);
+      }
     }
 
     let cab = SPR['grab-cab'];
@@ -5378,7 +5382,7 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
     }
   }
 
-  // Unified BUILD 5.9 cockpit renderer:
+  // Unified BUILD 5.10 cockpit renderer:
   // - Floor hatch is OPEN by default (matching painted gen-cockpit art) and shows reactor + wire inside!
   // - When CLOSED (F.tileClosed), paints out the propped-up lid and draws a flush metal floor hatch cover!
   // - When SEATED (F.seated), flips Roger to face RIGHT (toward console/windscreen) and crops out the duplicate chair backrest baked into spr-rog-sit-pilot!
@@ -5638,6 +5642,237 @@ function drawMotivCrate(g, dx, dy, dw, dh) {
   };
 })();
 
+
+// ===== BUILD 5.10: remove duplicate walkway rails, keep Roger on the painted deck, remove conveyor ramp, dedicated upper Grabber cab scenes =====
+(function () {
+  // ---- Fix 1: remove BUILD 5.9 foreground handrail overlays (they drew a second rail outside the painted one) ----
+  Rooms.rail.occ = null;
+  Rooms.rail2.occ = null;
+  Rooms.rail3.occ = null;
+
+  function bandPoly(center, half) {
+    const top = [], bot = [];
+    for (const [x, y] of center) { top.push([x, y - half]); bot.push([x, y + half]); }
+    return top.concat(bot.reverse());
+  }
+  // Deck centerlines between the painted rails. rail is the horizontal mirror of rail2.
+  const rail2Center = [[42, 258], [140, 244], [240, 216], [340, 178], [420, 150], [478, 138]];
+  const railCenter = rail2Center.map(([x, y]) => [640 - x, y]).reverse();
+  Rooms.rail2.walkPoly = bandPoly(rail2Center, 8);
+  Rooms.rail.walkPoly = bandPoly(railCenter, 8);
+  Rooms.rail2.walk = { x0: 36, x1: 486, y0: 120, y1: 280 };
+  Rooms.rail.walk = { x0: 154, x1: 604, y0: 120, y1: 280 };
+  Rooms.rail.spawn = { x: 196, y: 140 };
+  // West end of rail deck returns to the conveyor; the old trigger sat left of the painted deck.
+  Rooms.rail.exits = [
+    { x0: 150, x1: 176, y0: 0, y1: 400, to: 'conveyor', at: [400, 362] },
+    { x0: 574, x1: 610, y0: 0, y1: 400, to: 'rail2', at: [56, 258] }
+  ];
+  // East end of rail2 deck continues to rail3; the old trigger sat past the painted deck end.
+  Rooms.rail2.exits = [
+    { x0: 30, x1: 68, y0: 0, y1: 400, to: 'rail', at: [580, 256] },
+    { x0: 462, x1: 500, y0: 0, y1: 400, to: 'rail3', at: [52, 244] }
+  ];
+  Rooms.rail3.exits = [exL('rail2', [448, 142]), exR('grabber', [52, 354])];
+
+  // ---- Fix 2: paint out the unreachable ramp/stairs beside the conveyor ----
+  function paintOutConveyorRamp(src) {
+    const g = src.getContext('2d');
+    const poly = [[328,398],[414,400],[458,352],[505,292],[548,232],[578,188],[590,152],[562,122],[522,138],[468,198],[416,268],[366,332],[324,370]];
+    const fill = document.createElement('canvas'); fill.width = W; fill.height = H;
+    const fg = fill.getContext('2d');
+    const patch = document.createElement('canvas'); patch.width = 48; patch.height = 70;
+    patch.getContext('2d').drawImage(src, 508, 205, 48, 70, 0, 0, 48, 70);
+    for (let y = 90; y < 410; y += 64) {
+      for (let x = 300; x < 640; x += 44) {
+        const flip = ((x / 44 + y / 64) | 0) % 2 === 0;
+        fg.save();
+        if (flip) { fg.translate(x + 48, y); fg.scale(-1, 1); fg.drawImage(patch, 0, 0); }
+        else fg.drawImage(patch, x, y);
+        fg.restore();
+      }
+    }
+    const haze = fg.createLinearGradient(320, 140, 600, 400);
+    haze.addColorStop(0, 'rgba(8,22,16,0.35)');
+    haze.addColorStop(1, 'rgba(10,40,22,0.18)');
+    fg.fillStyle = haze; fg.fillRect(0, 0, W, H);
+    const mask = document.createElement('canvas'); mask.width = W; mask.height = H;
+    const mg = mask.getContext('2d');
+    mg.filter = 'blur(5px)';
+    mg.fillStyle = '#fff';
+    mg.beginPath(); mg.moveTo(poly[0][0], poly[0][1]);
+    for (const pt of poly.slice(1)) mg.lineTo(pt[0], pt[1]);
+    mg.closePath(); mg.fill();
+    const cut = document.createElement('canvas'); cut.width = W; cut.height = H;
+    const cg = cut.getContext('2d');
+    cg.drawImage(fill, 0, 0);
+    cg.globalCompositeOperation = 'destination-in';
+    cg.drawImage(mask, 0, 0);
+    g.drawImage(cut, 0, 0);
+  }
+  const _plate510 = Art.plate.bind(Art);
+  Art.plate = function (id) {
+    const c = _plate510(id);
+    if (id === 'conveyor' && c && this.cache && this.cache.conveyor === c && !c._rampGone510) {
+      paintOutConveyorRamp(c);
+      c._rampGone510 = true;
+    }
+    return c;
+  };
+
+  // ---- Fix 3: dedicated upper-level Grabber cab scenes ----
+  const UPPER_BAND = { grabber: 62, tanker: 48, carcass: 40, mallardPit: 70, scrap: 55, podbay: 78 };
+  const upperCache = {};
+  function paintUpperScene(idx) {
+    const cur = Grabber.LOOP[idx];
+    const rid = cur.roomId;
+    if (upperCache[rid]) return upperCache[rid];
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    const plate = Art.plate(rid);
+    const band = UPPER_BAND[rid] || 50;
+    g.fillStyle = '#050706'; g.fillRect(0, 0, W, H);
+    g.drawImage(plate, 0, 0, 640, band, 0, 0, 640, 210);
+    g.save();
+    g.globalAlpha = 0.72;
+    g.translate(0, 400); g.scale(1, -1);
+    g.drawImage(plate, 0, 0, 640, band, 0, 0, 640, 200);
+    g.restore();
+    g.fillStyle = 'rgba(4,8,6,0.35)';
+    g.fillRect(0, 180, 640, 220);
+
+    function chain(x, y0, len) {
+      for (let y = y0; y < y0 + len; y += 7) {
+        g.strokeStyle = '#5c5648'; g.lineWidth = 1.6;
+        g.beginPath(); g.ellipse(x + Math.sin(y * 0.2) * 1.2, y, 2.4, 4.2, 0, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = 'rgba(180,170,140,0.35)'; g.lineWidth = 0.7;
+        g.beginPath(); g.ellipse(x - 0.6, y - 0.6, 1.2, 2.2, 0, 0, Math.PI * 2); g.stroke();
+      }
+    }
+    const ch = [
+      [90,150,110],[310,146,150],[520,152,90],
+      [70,140,130],[250,148,80],[470,142,140],
+      [140,136,100],[400,140,160],[560,138,70],
+      [110,150,120],[340,144,90],[500,148,130],
+      [60,142,80],[280,150,140],[530,146,100],
+      [150,155,110],[360,142,70],[540,150,140]
+    ];
+    for (let k = 0; k < 3; k++) chain(ch[idx * 3 + k][0], ch[idx * 3 + k][1], ch[idx * 3 + k][2]);
+
+    const haze = g.createLinearGradient(0, 175, 0, 400);
+    haze.addColorStop(0, 'rgba(6,10,8,0)');
+    haze.addColorStop(0.28, 'rgba(8,16,12,0.55)');
+    haze.addColorStop(0.55, 'rgba(6,14,10,0.86)');
+    haze.addColorStop(1, 'rgba(2,5,4,0.97)');
+    g.fillStyle = haze; g.fillRect(0, 170, 640, 230);
+    for (let n = 0; n < 8; n++) {
+      const cx = 30 + n * 85 + (idx % 3) * 18;
+      const cy = 270 + ((n * 41 + idx * 23) % 80);
+      const rg = g.createRadialGradient(cx, cy, 6, cx, cy, 90);
+      const tint = idx === 0 || idx === 4 ? 'rgba(46,110,58,' : 'rgba(28,70,52,';
+      rg.addColorStop(0, tint + '0.28)');
+      rg.addColorStop(1, tint + '0)');
+      g.fillStyle = rg; g.fillRect(cx - 100, cy - 70, 200, 150);
+    }
+
+    const railY = 54;
+    for (let x = 40; x < 640; x += 100) {
+      g.fillStyle = '#1c211e'; g.fillRect(x - 5, 0, 10, railY + 2);
+      g.fillStyle = '#4a524a'; g.fillRect(x - 3, 0, 2, railY);
+      g.fillStyle = '#2a302c'; g.fillRect(x - 8, railY - 6, 16, 6);
+    }
+    g.fillStyle = '#0c0e0c'; g.fillRect(0, railY - 5, 640, 28);
+    let top = g.createLinearGradient(0, railY - 4, 0, railY + 3);
+    top.addColorStop(0, '#c5cdc2'); top.addColorStop(0.5, '#6e766c'); top.addColorStop(1, '#2c322e');
+    g.fillStyle = top; g.fillRect(0, railY - 4, 640, 7);
+    let web = g.createLinearGradient(0, railY + 3, 0, railY + 14);
+    web.addColorStop(0, '#3a423c'); web.addColorStop(0.5, '#1e2420'); web.addColorStop(1, '#3e4640');
+    g.fillStyle = web; g.fillRect(0, railY + 3, 640, 11);
+    let bot = g.createLinearGradient(0, railY + 14, 0, railY + 22);
+    bot.addColorStop(0, '#8a9286'); bot.addColorStop(0.4, '#4a524a'); bot.addColorStop(1, '#161a18');
+    g.fillStyle = bot; g.fillRect(0, railY + 14, 640, 8);
+    g.fillStyle = '#d5ddd2'; g.fillRect(0, railY - 4, 640, 1);
+    g.fillStyle = '#101412';
+    for (let x = 14; x < 640; x += 26) g.fillRect(x, railY + 7, 3, 3);
+
+    const sx = [400, 48, 410, 46, 390, 70][idx];
+    const sy = 168;
+    g.strokeStyle = '#4a4638'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(sx + 28, railY + 22); g.lineTo(sx + 28, sy); g.moveTo(sx + 122, railY + 22); g.lineTo(sx + 122, sy); g.stroke();
+    g.fillStyle = '#2a2618'; g.fillRect(sx, sy, 150, 32);
+    g.fillStyle = '#3a3420'; g.fillRect(sx + 2, sy + 2, 146, 28);
+    g.strokeStyle = '#8a7840'; g.lineWidth = 1.5; g.strokeRect(sx + 1, sy + 1, 148, 30);
+    g.fillStyle = '#e0cc72';
+    g.font = 'bold 14px monospace';
+    g.textAlign = 'center';
+    g.fillText(cur.label.toUpperCase(), sx + 75, sy + 22);
+    g.fillStyle = 'rgba(20,16,8,0.25)';
+    for (let n = 0; n < 12; n++) g.fillRect(sx + 8 + n * 11, sy + 4 + (n % 3) * 8, 3, 2);
+
+    upperCache[rid] = c;
+    return c;
+  }
+  Grabber.upperScene = paintUpperScene;
+
+  const _grabDraw510 = Grabber.draw.bind(Grabber);
+  Grabber.draw = function (g) {
+    if (this.cut) { _grabDraw510(g); return; }
+    g.save();
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    const idx = this.roomIdx || 0;
+    const cur = this.curRoom();
+    g.drawImage(paintUpperScene(idx), 0, 0, W, H);
+
+    let prevR = Grabber.LOOP[(idx - 1 + Grabber.LOOP.length) % Grabber.LOOP.length];
+    let nextR = Grabber.LOOP[(idx + 1) % Grabber.LOOP.length];
+    g.fillStyle = 'rgba(8,12,16,0.62)';
+    g.fillRect(6, 86, 114, 20);
+    g.fillRect(W - 120, 86, 114, 20);
+    A.text(g, '◀ ' + prevR.label, 12, 100, '#9ec8b8', 11, 'left');
+    A.text(g, nextR.label + ' ▶', W - 12, 100, '#9ec8b8', 11, 'right');
+
+    let cy = 128;
+    g.strokeStyle = '#9aa8a0'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(this.x, 96); g.lineTo(this.x, cy + 6); g.stroke();
+    let claw = SPR['grab-claw'];
+    if (ArtIO.ready(claw)) {
+      let ch = 46, cw = ch * claw.naturalWidth / claw.naturalHeight;
+      g.drawImage(claw, this.x - cw / 2, cy - 6, cw, ch);
+    }
+    if (this.hold === 'motivator') {
+      let im = ArtIO.img('hd-scrap-bay');
+      if (ArtIO.ready(im)) {
+        let sx = im.naturalWidth / 640, sy = im.naturalHeight / 400;
+        g.drawImage(im, 238 * sx, 148 * sy, 166 * sx, 128 * sy, this.x - 26, cy + 24, 52, 40);
+      }
+    }
+    let cab = SPR['grab-cab'];
+    if (ArtIO.ready(cab)) {
+      let bh = 74, bw = bh * cab.naturalWidth / cab.naturalHeight;
+      g.drawImage(cab, this.x - bw / 2, 42, bw, bh);
+    }
+    let rog = SPR['rog-grabber'];
+    if (ArtIO.ready(rog)) {
+      let rh = 44, rw = rh * rog.naturalWidth / rog.naturalHeight;
+      g.drawImage(rog, this.x - rw / 2 - 2, 54, rw, rh);
+    }
+
+    let statusTxt = this.hold
+      ? (cur.id === 'mallardPit' ? 'PRESS CLAW TO DROP INTO GULL' : 'CARRYING MOTIVATOR')
+      : (cur.canExit ? 'EXIT READY • CLAW READY' : (cur.id === 'podbay' && !F.motivatorTaken ? 'MOTIVATOR BELOW • PRESS CLAW' : 'CLAW READY'));
+    g.fillStyle = 'rgba(8,12,16,0.82)';
+    g.fillRect(110, 6, 420, 26);
+    g.strokeStyle = (this.hold && cur.id === 'mallardPit') || (!this.hold && cur.id === 'podbay' && !F.motivatorTaken)
+      ? 'rgba(100,255,140,0.65)' : 'rgba(150,200,190,0.38)';
+    g.lineWidth = 1;
+    g.strokeRect(110, 6, 420, 26);
+    A.text(g, cur.label.toUpperCase() + '  •  ' + statusTxt, 320, 23, '#c8f8dc', 12, 'center');
+    g.restore();
+  };
+})();
+
 window.__selfTest = function () {
   const res = [], T = TUNING, ok = (name, cond, info) => res.push({ name, pass: !!cond, info: info == null ? '' : String(info) });
   const prevSay = TTS.say; TTS.say = () => {};
@@ -5647,9 +5882,9 @@ window.__selfTest = function () {
   const exitCond = (room, to) => { let e = Rooms[room].exits.find(x => x.to === to); return e ? (e.cond ? e.cond() : true) : 'no exit'; };
   try {
     // 1. build stamp + save rules
-    ok('BUILD 5.9 stamp constant', T.BUILD === 'BUILD 5.9', T.BUILD);
-    ok('BUILD 5.9 in <title>', document.title.includes(T.BUILD), document.title);
-    ok('BUILD 5.9 in HUD', (document.getElementById('hudStamp') || {}).textContent === T.BUILD);
+    ok('BUILD 5.10 stamp constant', T.BUILD === 'BUILD 5.10', T.BUILD);
+    ok('BUILD 5.10 in <title>', document.title.includes(T.BUILD), document.title);
+    ok('BUILD 5.10 in HUD', (document.getElementById('hudStamp') || {}).textContent === T.BUILD);
     ok('save key sq3_v6 / v6', T.SAVE_KEY === 'sq3_v6' && T.SAVE_VERSION === 6);
     ok('sq3_v5 & sq3_v4 saves rejected', !Save.valid({ v: 5, s: { room: 'podbay' } }) && !Save.valid({ v: 4, s: { room: 'podbay' } }) && !Save.valid({ bad: true }));
 
